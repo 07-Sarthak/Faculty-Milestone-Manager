@@ -69,13 +69,16 @@ const Layout = () => {
                   <User size={14} className="mr-1" />
                   {data.profile?.name || data.data?.profile?.name || 'Faculty'}
                 </span>
-                <a
-                  href="/logout"
-                  className="flex items-center gap-1.5 bg-transparent border-2 border-white/30 text-white px-4 py-1.5 rounded-full text-sm font-bold hover:bg-white hover:text-[#e63946] transition-all"
+                <button
+                  onClick={() => {
+                    localStorage.removeItem('fmm_user');
+                    window.location.href = '/login';
+                  }}
+                  className="flex items-center gap-1.5 bg-transparent border-2 border-white/30 text-white px-4 py-1.5 rounded-full text-sm font-bold hover:bg-white hover:text-[#e63946] transition-all cursor-pointer"
                 >
                   <LogOut size={14} />
                   Logout
-                </a>
+                </button>
               </div>
             </div>
           </div>
