@@ -9,14 +9,17 @@ import PartEForm from './pages/forms/PartEForm';
 import { FormProvider } from './context/FormContext';
 import { ToastProvider } from './context/ToastContext';
 
+// Use empty string / root basename in production so app renders at domain root
+const routerBasename = import.meta.env.VITE_ROUTER_BASENAME ?? (import.meta.env.DEV ? '/faculty/appraisal' : '');
+
 function App() {
   return (
     <ToastProvider>
       <FormProvider>
-        <Router basename="/faculty/appraisal">
+        <Router basename={routerBasename}>
           <Routes>
             <Route path="/" element={<Layout />}>
-              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="part-a" element={<PartAForm />} />
               <Route path="part-b" element={<PartBForm />} />
