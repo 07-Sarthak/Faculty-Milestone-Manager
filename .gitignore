@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build & Dist
+dist/
+client/dist/
+
+# Environment variables & secrets
+.env
+*.env
+!.env.example
+!client/.env.example
+!server/.env.example
+
+# Databases & Local SQLite
+*.db
+*.db-journal
+server/prisma/dev.db
+server/prisma/dev.db-journal
+
+# Uploads & Temp files
+server/uploads/*
+!server/uploads/.gitkeep
+screenshots.zip
+
+# Logs
+*.log
+logs/
+
+# OS / Editor Metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

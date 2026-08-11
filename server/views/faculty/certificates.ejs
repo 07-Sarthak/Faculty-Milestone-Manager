@@ -1,0 +1,335 @@
+<%- include('../layout_header') %>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Certificate Management</h2>
+                <p class="text-muted mb-0">Academic Year: <span class="badge bg-primary"><%= activeYear.label %></span> 
+                    <% if (!activeYear.isActive) { %><span class="badge bg-danger">Read-Only</span><% } %>
+                </p>
+            </div>
+            <a href="/faculty/dashboard" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+        </div>
+
+        <% if (activeYear.isActive) { %>
+        <!-- Upload Form Card -->
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <h5 class="mb-0">Upload Certificate (with OCR Data Extraction)</h5>
+                <span class="badge bg-info"><i class="bi bi-cpu me-1"></i>Tesseract OCR Enabled</span>
+            </div>
+            <div class="card-body p-4">
+                <form id="ocrUploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Certificate File (PDF, JPG, PNG)</label>
+                        <input class="form-control" type="file" id="certificateFile" name="certificateFile" required accept=".pdf,image/*">
+                        <div class="form-text">Max file size 5MB. Once uploaded, our server will extract dates and text using OCR.</div>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary" id="uploadBtn">
+                            <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload & Analyze
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Processing Overlay (hidden by default) -->
+                <div id="processingSection" class="d-none mt-4 text-center p-4 border rounded bg-light">
+                    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5 class="fw-bold">Running Document Analysis...</h5>
+                    <p class="text-muted mb-0">Scanning certificate text and extracting milestones & dates. Please wait, this takes 5-10 seconds.</p>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Existing Certificates Card -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Uploaded Certificates</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>File Name</th>
+                                <th>Certificate Title</th>
+                                <th>Date Range</th>
+                                <th>Upload Date</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (certificates.length === 0) { %>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No certificates uploaded yet.</td>
+                                </tr>
+                            <% } else { %>
+                                <% certificates.forEach(cert => { %>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-file-earmark-text text-primary fs-4 me-2"></i>
+                                                <span class="text-truncate" style="max-width: 200px;"><%= cert.filename %></span>
+                                            </div>
+                                        </td>
+                                        <td><strong><%= cert.certName || 'Unnamed Certificate' %></strong></td>
+                                        <td>
+                                            <% if (cert.startDate && cert.endDate) { %>
+                                                <small class="badge bg-light text-dark border"><%= new Date(cert.startDate).toLocaleDateString() %> - <%= new Date(cert.endDate).toLocaleDateString() %></small>
+                                            <% } else { %>
+                                                <span class="text-muted small">Not specified</span>
+                                            <% } %>
+                                        </td>
+                                        <td><small class="text-muted"><%= new Date(cert.uploadedAt).toLocaleDateString() %></small></td>
+                                        <td class="text-end">
+                                            <div class="btn-group">
+                                                <a href="<%= cert.filepath %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i> View
+                                                </a>
+                                                <% if (activeYear.isActive) { %>
+                                                    <form action="/faculty/certificates/<%= cert.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this certificate?');" class="d-inline">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            <i class="bi bi-trash"></i> Delete
+                                                        </button>
+                                                    </form>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- OCR Confirmation Modal -->
+<div class="modal fade" id="ocrConfirmModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="ocrConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="ocrConfirmModalLabel"><i class="bi bi-cpu me-2"></i>Confirm OCR Extracted Data</h5>
+            </div>
+            <form id="ocrConfirmForm">
+                <div class="modal-body">
+                    <input type="hidden" id="tempId" name="tempId">
+                    <input type="hidden" id="tempFilepath" name="tempFilepath">
+                    <input type="hidden" id="tempFilename" name="tempFilename">
+                    
+                    <div class="alert alert-info py-2" style="font-size: 0.9rem;">
+                        <i class="bi bi-info-circle me-1"></i> We scanned your certificate and detected potential information. Please check and correct the fields below:
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Certificate Name / Title</label>
+                        <input type="text" class="form-control" id="modalCertName" required placeholder="e.g. AWS Cloud Practitioner Certification">
+                    </div>
+                    
+                    <div class="mb-3" id="detectedDatesWrapper" style="display:none;">
+                        <label class="form-label small fw-bold text-success">OCR Detected Dates (Click to fill fields)</label>
+                        <div id="detectedDatesContainer" class="d-flex flex-wrap gap-2 mb-2">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Start Date</label>
+                            <input type="date" class="form-control" id="modalStartDate" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">End Date</label>
+                            <input type="date" class="form-control" id="modalEndDate" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold">Raw OCR Snippet</label>
+                        <textarea class="form-control form-control-sm bg-light text-muted" id="modalOcrSnippet" rows="3" readonly></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="cancelOcrSave()">Discard File</button>
+                    <button type="submit" class="btn btn-primary">Save to Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    let confirmModal;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        confirmModal = new bootstrap.Modal(document.getElementById('ocrConfirmModal'));
+        
+        const form = document.getElementById('ocrUploadForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const fileInput = document.getElementById('certificateFile');
+                if (fileInput.files.length === 0) return;
+
+                // Show processing indicator
+                document.getElementById('processingSection').classList.remove('d-none');
+                document.getElementById('uploadBtn').disabled = true;
+
+                const formData = new FormData();
+                formData.append('certificateFile', fileInput.files[0]);
+
+                fetch('/faculty/certificates/upload-ocr', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    // Hide spinner
+                    document.getElementById('processingSection').classList.add('d-none');
+                    document.getElementById('uploadBtn').disabled = false;
+
+                    if (data.success) {
+                        // Open modal and populate fields
+                        document.getElementById('tempId').value = data.tempId || '';
+                        document.getElementById('tempFilepath').value = data.filepath;
+                        document.getElementById('tempFilename').value = data.filename;
+                        
+                        document.getElementById('modalCertName').value = data.inferredTitle || data.filename.split('.')[0];
+                        document.getElementById('modalOcrSnippet').value = data.ocrText ? data.ocrText.substring(0, 500) : 'No text extracted.';
+
+                        // Handle detected dates
+                        const container = document.getElementById('detectedDatesContainer');
+                        const wrapper = document.getElementById('detectedDatesWrapper');
+                        container.innerHTML = '';
+                        
+                        if (data.detectedDates && data.detectedDates.length > 0) {
+                            wrapper.style.display = 'block';
+                            data.detectedDates.forEach(dateStr => {
+                                const btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.className = 'btn btn-xs btn-outline-success py-1 px-2 small';
+                                btn.textContent = dateStr;
+                                btn.onclick = function() {
+                                    // Parse standard date DD/MM/YYYY or YYYY-MM-DD
+                                    let formattedDate = formatDateString(dateStr);
+                                    if (formattedDate) {
+                                        if (!document.getElementById('modalStartDate').value) {
+                                            document.getElementById('modalStartDate').value = formattedDate;
+                                        } else {
+                                            document.getElementById('modalEndDate').value = formattedDate;
+                                        }
+                                    }
+                                };
+                                container.appendChild(btn);
+                            });
+
+                            // Try to pre-fill start/end dates if we have them
+                            if (data.detectedDates[0]) {
+                                document.getElementById('modalStartDate').value = formatDateString(data.detectedDates[0]) || '';
+                            }
+                            if (data.detectedDates[1]) {
+                                document.getElementById('modalEndDate').value = formatDateString(data.detectedDates[1]) || '';
+                            }
+                        } else {
+                            wrapper.style.display = 'none';
+                            document.getElementById('modalStartDate').value = '';
+                            document.getElementById('modalEndDate').value = '';
+                        }
+
+                        confirmModal.show();
+                    } else {
+                        alert(data.error || 'OCR Analysis failed');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('processingSection').classList.add('d-none');
+                    document.getElementById('uploadBtn').disabled = false;
+                    alert('Server error during upload & OCR scan.');
+                });
+            });
+        }
+
+        const confirmForm = document.getElementById('ocrConfirmForm');
+        if (confirmForm) {
+            confirmForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const payload = {
+                    tempId: document.getElementById('tempId').value,
+                    filepath: document.getElementById('tempFilepath').value,
+                    filename: document.getElementById('tempFilename').value,
+                    certName: document.getElementById('modalCertName').value,
+                    startDate: document.getElementById('modalStartDate').value,
+                    endDate: document.getElementById('modalEndDate').value
+                };
+
+                fetch('/faculty/certificates/confirm', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        confirmModal.hide();
+                        window.location.reload();
+                    } else {
+                        alert(data.error || 'Confirmation failed');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error saving certificate.');
+                });
+            });
+        }
+    });
+
+    function formatDateString(str) {
+        // Formats DD/MM/YYYY, DD-MM-YYYY, YYYY-MM-DD to YYYY-MM-DD for input[type="date"]
+        try {
+            if (str.includes('-') && str.split('-')[0].length === 4) return str; // already YYYY-MM-DD
+            
+            const separator = str.includes('/') ? '/' : '-';
+            const parts = str.split(separator);
+            if (parts.length === 3) {
+                // assume DD/MM/YYYY
+                const day = parts[0].padStart(2, '0');
+                const month = parts[1].padStart(2, '0');
+                const year = parts[2];
+                return `${year}-${month}-${day}`;
+            }
+        } catch(e){}
+        return null;
+    }
+
+    function cancelOcrSave() {
+        if(confirm('Discard this upload? The uploaded file will be deleted from the server.')) {
+            const tempId = document.getElementById('tempId').value;
+            const filepath = document.getElementById('tempFilepath').value;
+            
+            fetch('/faculty/certificates/discard', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ tempId, filepath })
+            })
+            .then(res => res.json())
+            .then(() => {
+                confirmModal.hide();
+                document.getElementById('ocrUploadForm').reset();
+            });
+        }
+    }
+</script>
+<%- include('../layout_footer') %>

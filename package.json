@@ -1,0 +1,21 @@
+{
+  "name": "faculty-milestone-manager",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "install-all": "npm install",
+    "build-client": "npm run build --workspace=client",
+    "dev-client": "npm run dev --workspace=client",
+    "dev-server": "npm run dev --workspace=server",
+    "start-server": "npm run start --workspace=server",
+    "dev": "concurrently \"npm run dev --workspace=client\" \"npm run dev --workspace=server\"",
+    "build": "npm run build --workspace=client"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

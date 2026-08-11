@@ -1,0 +1,148 @@
+<%- include('../layout_header') %>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Part A: General Information</h2>
+                <p class="text-muted mb-0">Changes are automatically saved in the background. Check indicator below.</p>
+            </div>
+            <a href="/faculty/dashboard" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+        </div>
+
+        <!-- Save Indicator Status Card -->
+        <div class="d-flex align-items-center mb-3 justify-content-end">
+            <span id="saveStatusIndicator" class="badge bg-secondary py-2 px-3">
+                <i class="bi bi-cloud-check-fill me-1"></i>Saved
+            </span>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form id="profileForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control auto-save" id="profileName" name="name" required value="<%= profile ? profile.name : '' %>">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Department</label>
+                            <select class="form-select auto-save" id="profileDept" name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="EXTC" <%= profile && profile.department === 'EXTC' ? 'selected' : '' %>>EXTC</option>
+                                <option value="CMPN" <%= profile && profile.department === 'CMPN' ? 'selected' : '' %>>Computer Engineering</option>
+                                <option value="INFT" <%= profile && profile.department === 'INFT' ? 'selected' : '' %>>Information Technology</option>
+                                <option value="BIOM" <%= profile && profile.department === 'BIOM' ? 'selected' : '' %>>Biomedical</option>
+                                <option value="H&S" <%= profile && profile.department === 'H&S' ? 'selected' : '' %>>Humanities & Sciences</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Designation</label>
+                            <select class="form-select auto-save" id="profileDesig" name="designation" required>
+                                <option value="">Select Designation</option>
+                                <option value="Professor" <%= profile && profile.designation === 'Professor' ? 'selected' : '' %>>Professor</option>
+                                <option value="Associate Professor" <%= profile && profile.designation === 'Associate Professor' ? 'selected' : '' %>>Associate Professor</option>
+                                <option value="Assistant Professor" <%= profile && profile.designation === 'Assistant Professor' ? 'selected' : '' %>>Assistant Professor</option>
+                                <option value="Lecturer" <%= profile && profile.designation === 'Lecturer' ? 'selected' : '' %>>Lecturer</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control auto-save" id="profilePhone" name="phone" required pattern="[0-9]{10}" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')" title="10 digit mobile number" value="<%= profile ? profile.phone : '' %>">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Highest Qualification</label>
+                        <input type="text" class="form-control auto-save" id="profileQual" name="qualification" placeholder="e.g. M.Tech, Ph.D. in Computer Engineering" value="<%= profile ? profile.qualification : '' %>">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Promotion Details / Career History</label>
+                        <textarea class="form-control auto-save" id="profilePromotion" name="promotionDetails" rows="4" placeholder="Detail any designational changes, date of joining, scale upgrades..."><%= profile ? profile.promotionDetails : '' %></textarea>
+                    </div>
+                    
+                    <div class="alert alert-light border small text-muted text-center mt-3 mb-0 py-2">
+                        <i class="bi bi-info-circle me-1"></i> You do not need to click any save button. The system auto-saves as you type or change fields.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let saveTimeout = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const formFields = document.querySelectorAll('.auto-save');
+        formFields.forEach(field => {
+            field.addEventListener('input', triggerAutoSave);
+            field.addEventListener('change', triggerAutoSave);
+        });
+    });
+
+    function triggerAutoSave() {
+        setSaveStatus('saving');
+        
+        if (saveTimeout) clearTimeout(saveTimeout);
+        
+        saveTimeout = setTimeout(performAutoSave, 1000); // Debounce for 1 second
+    }
+
+    function performAutoSave() {
+        const payload = {
+            name: document.getElementById('profileName').value,
+            department: document.getElementById('profileDept').value,
+            designation: document.getElementById('profileDesig').value,
+            phone: document.getElementById('profilePhone').value,
+            qualification: document.getElementById('profileQual').value,
+            promotionDetails: document.getElementById('profilePromotion').value
+        };
+
+        // Validate basic required fields before sending
+        if (!payload.name || !payload.department || !payload.designation || !payload.phone) {
+            setSaveStatus('draft');
+            return;
+        }
+
+        fetch('/faculty/part-a/autosave', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                setSaveStatus('saved');
+            } else {
+                setSaveStatus('error');
+            }
+        })
+        .catch(err => {
+            console.error('Auto-save error', err);
+            setSaveStatus('error');
+        });
+    }
+
+    function setSaveStatus(status) {
+        const indicator = document.getElementById('saveStatusIndicator');
+        if (status === 'saving') {
+            indicator.className = 'badge bg-warning text-dark py-2 px-3';
+            indicator.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving changes...';
+        } else if (status === 'saved') {
+            indicator.className = 'badge bg-success py-2 px-3';
+            indicator.innerHTML = '<i class="bi bi-cloud-check-fill me-1"></i> All Changes Saved';
+        } else if (status === 'draft') {
+            indicator.className = 'badge bg-secondary py-2 px-3';
+            indicator.innerHTML = '<i class="bi bi-pencil-fill me-1"></i> Draft (Missing required fields)';
+        } else if (status === 'error') {
+            indicator.className = 'badge bg-danger py-2 px-3';
+            indicator.innerHTML = '<i class="bi bi-cloud-slash-fill me-1"></i> Save Failed (Offline/Error)';
+        }
+    }
+</script>
+<%- include('../layout_footer') %>

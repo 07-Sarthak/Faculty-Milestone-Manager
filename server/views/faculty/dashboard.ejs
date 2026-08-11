@@ -1,0 +1,215 @@
+<%- include('../layout_header') %>
+<div class="row mb-4 align-items-center">
+    <div class="col-md-7 col-lg-8">
+        <h2 class="mb-1 fw-bold text-dark">Faculty Dashboard</h2>
+        <p class="text-muted mb-0">Track and manage your academic year milestones continuously.</p>
+    </div>
+    
+    <!-- Academic Year Selector -->
+    <div class="col-md-5 col-lg-4 text-md-end mt-3 mt-md-0">
+        <form id="yearSelectForm" class="d-flex align-items-center justify-content-md-end gap-2">
+            <label class="form-label mb-0 fw-bold text-secondary small text-nowrap">Academic Year:</label>
+            <select class="form-select form-select-sm w-auto" name="yearId" onchange="this.form.submit()">
+                <% allYears.forEach(y => { %>
+                    <option value="<%= y.id %>" <%= y.id === activeYear.id ? 'selected' : '' %>>
+                        <%= y.label %> <%= y.isActive ? '(Active)' : '(Closed)' %>
+                    </option>
+                <% }) %>
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Progress and Alerts Panel -->
+<div class="row g-4 mb-4">
+    <!-- Progress Circle Card -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center p-4 h-100 bg-white">
+            <h5 class="fw-bold text-secondary mb-3">Overall Progress</h5>
+            
+            <div class="d-flex justify-content-center align-items-center position-relative my-3">
+                <!-- Circular progress SVG -->
+                <svg width="120" height="120" viewBox="0 0 120 120" class="transform -rotate-90">
+                    <circle cx="60" cy="60" r="50" fill="transparent" stroke="#f1f5f9" stroke-width="10" />
+                    <circle cx="60" cy="60" r="50" fill="transparent" stroke="#e63946" stroke-width="10" 
+                            stroke-dasharray="314.16" 
+                            stroke-dashoffset="<%= 314.16 * (1 - completionPercentage/100) %>" 
+                            stroke-linecap="round" />
+                </svg>
+                <div class="position-absolute fs-3 fw-bold text-dark"><%= completionPercentage %>%</div>
+            </div>
+            
+            <p class="text-muted small mt-2 mb-0">Completion score for year <strong><%= activeYear.label %></strong></p>
+        </div>
+    </div>
+    
+    <!-- Action Center & Missing Items -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm p-4 h-100 bg-white">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-bell-fill text-warning me-2"></i>Status & Attention Required</h5>
+            
+            <% if (missingSections.length === 0) { %>
+                <div class="alert alert-success d-flex align-items-center py-3" role="alert">
+                    <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                    <div>
+                        <h6 class="alert-heading fw-bold mb-1">All Milestones Up-to-date!</h6>
+                        Your milestone files and entries are fully completed for this year.
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="alert alert-warning d-flex align-items-start py-3 mb-3" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3 mt-1"></i>
+                    <div>
+                        <h6 class="alert-heading fw-bold mb-1">Missing Milestones:</h6>
+                        <ul class="mb-0 ps-3">
+                            <% missingSections.forEach(item => { %>
+                                <li><%= item %></li>
+                            <% }) %>
+                        </ul>
+                    </div>
+                </div>
+            <% } %>
+
+            <!-- Assessment PDF Report actions -->
+            <div class="d-flex flex-wrap gap-2 mt-auto pt-3 border-top">
+                <a href="/faculty/report" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>View & Export Assessment Form
+                </a>
+                <% if (!activeYear.isActive) { %>
+                    <span class="badge bg-danger d-inline-flex align-items-center px-3 py-2 fs-6">
+                        <i class="bi bi-lock-fill me-1"></i>Year Locked (Read-Only Mode)
+                    </span>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modules Grid -->
+<div class="row g-4">
+    <!-- Part A: Profile -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary-subtle text-primary p-2 rounded-3 me-3">
+                        <i class="bi bi-person-badge fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-0">Part A: Profile Details</h5>
+                </div>
+                <p class="card-text text-muted small">Update your name, contact details, designation, qualification, and career history.</p>
+                <div class="mt-auto pt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-<%= statusPartA ? 'success' : 'warning text-dark' %>">
+                            <%= statusPartA ? 'Completed' : 'Pending' %>
+                        </span>
+                        <a href="/faculty/part-a" class="btn btn-sm btn-outline-primary">
+                            <%= activeYear.isActive ? 'Edit' : 'View' %> Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Part B: Teaching -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary-subtle text-primary p-2 rounded-3 me-3">
+                        <i class="bi bi-journal-text fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-0">Part B: Teaching Entry</h5>
+                </div>
+                <p class="card-text text-muted small">Record teaching subjects, class semesters, target lectures, and actual conducted lectures.</p>
+                <div class="mt-auto pt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-<%= statusPartB ? 'success' : 'warning text-dark' %>">
+                            <%= statusPartB ? 'Completed' : 'Pending' %>
+                        </span>
+                        <a href="/faculty/part-b" class="btn btn-sm btn-outline-primary">
+                            <%= activeYear.isActive ? 'Manage' : 'View' %> Records
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Part C: Work & Responsibilities -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary-subtle text-primary p-2 rounded-3 me-3">
+                        <i class="bi bi-briefcase fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-0">Part C: Work Records</h5>
+                </div>
+                <p class="card-text text-muted small">Manage administrative duties, committee memberships, extracurricular tasks and supporting docs.</p>
+                <div class="mt-auto pt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-<%= statusPartC ? 'success' : 'warning text-dark' %>">
+                            <%= statusPartC ? 'Completed' : 'Pending' %>
+                        </span>
+                        <a href="/faculty/work" class="btn btn-sm btn-outline-primary">
+                            <%= activeYear.isActive ? 'Manage' : 'View' %> Duties
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Part D: Publications -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary-subtle text-primary p-2 rounded-3 me-3">
+                        <i class="bi bi-file-earmark-post fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-0">Part D: Publications</h5>
+                </div>
+                <p class="card-text text-muted small">Record research papers, journals, conference presentations, books published, and patents.</p>
+                <div class="mt-auto pt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-<%= statusPartD ? 'success' : 'warning text-dark' %>">
+                            <%= statusPartD ? 'Completed' : 'Pending' %>
+                        </span>
+                        <a href="/faculty/publications" class="btn btn-sm btn-outline-primary">
+                            <%= activeYear.isActive ? 'Manage' : 'View' %> Publications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificates -->
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary-subtle text-primary p-2 rounded-3 me-3">
+                        <i class="bi bi-award fs-4"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-0">Certificates & Proofs</h5>
+                </div>
+                <p class="card-text text-muted small">Upload, view, and organize certificate evidence. Scanned using automated OCR text extraction.</p>
+                <div class="mt-auto pt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-<%= statusCertificates ? 'success' : 'warning text-dark' %>">
+                            <%= statusCertificates ? 'Uploaded (' + certCount + ')' : 'Pending' %>
+                        </span>
+                        <a href="/faculty/certificates" class="btn btn-sm btn-outline-primary">
+                            <%= activeYear.isActive ? 'Upload' : 'View' %> Files
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('../layout_footer') %>

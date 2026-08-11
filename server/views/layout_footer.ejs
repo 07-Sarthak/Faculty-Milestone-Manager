@@ -1,0 +1,68 @@
+    </div>
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom Toast Container -->
+    <div id="custom-toast-container" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
+
+    <script>
+        // Override standard browser alert with beautiful custom toast notifications
+        window.alert = function(message) {
+            const container = document.getElementById('custom-toast-container');
+            if (!container) return;
+
+            let icon = 'bi-info-circle-fill';
+            let bgClass = 'bg-primary';
+            let title = 'Notification';
+            
+            const msgLower = message.toLowerCase();
+            if (msgLower.includes('error') || msgLower.includes('fail') || msgLower.includes('unable') || msgLower.includes('wrong') || msgLower.includes('reject')) {
+                bgClass = 'bg-danger';
+                icon = 'bi-exclamation-triangle-fill';
+                title = 'Error';
+            } else if (msgLower.includes('success') || msgLower.includes('sent') || msgLower.includes('saved') || msgLower.includes('complete') || msgLower.includes('ok') || msgLower.includes('done')) {
+                bgClass = 'bg-success';
+                icon = 'bi-check-circle-fill';
+                title = 'Success';
+            } else if (msgLower.includes('warning') || msgLower.includes('caution') || msgLower.includes('attention')) {
+                bgClass = 'bg-warning text-dark';
+                icon = 'bi-exclamation-circle-fill';
+                title = 'Warning';
+            }
+
+            const toastId = 'toast-' + Date.now();
+            const html = `
+                <div id="${toastId}" class="toast align-items-center text-white border-0 shadow-lg ${bgClass} mb-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+                    <div class="d-flex p-2">
+                        <div class="toast-body d-flex align-items-center gap-2">
+                            <i class="bi ${icon} fs-5"></i>
+                            <div>
+                                <strong class="d-block text-xs uppercase opacity-75">${title}</strong>
+                                <span class="fw-semibold">${message}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white m-auto me-2 shadow-none" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', html);
+            const toastEl = document.getElementById(toastId);
+            
+            // Initialize and show toast using Bootstrap 5 API
+            if (typeof bootstrap !== 'undefined') {
+                const bsToast = new bootstrap.Toast(toastEl);
+                bsToast.show();
+            } else {
+                toastEl.style.display = 'block';
+                setTimeout(() => toastEl.remove(), 4000);
+            }
+
+            // Remove toast from DOM once hidden to clean up
+            toastEl.addEventListener('hidden.bs.toast', () => {
+                toastEl.remove();
+            });
+        };
+    </script>
+</body>
+</html>

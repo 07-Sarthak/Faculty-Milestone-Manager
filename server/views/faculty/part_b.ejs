@@ -1,0 +1,113 @@
+<%- include('../layout_header') %>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Part B: Basic Teaching Entry</h2>
+            <a href="/faculty/dashboard" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+        </div>
+
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Add/Edit Teaching Record</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/faculty/part-b" method="POST">
+                    <input type="hidden" name="id" id="recordId" value="">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Subject Name</label>
+                            <input type="text" class="form-control" name="subjectName" id="subjectName" required placeholder="e.g. Data Structures">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Semester</label>
+                            <select class="form-select" name="semester" id="semester" required>
+                                <option value="">Select</option>
+                                <option value="I">I</option>
+                                <option value="II">II</option>
+                                <option value="III">III</option>
+                                <option value="IV">IV</option>
+                                <option value="V">V</option>
+                                <option value="VI">VI</option>
+                                <option value="VII">VII</option>
+                                <option value="VIII">VIII</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Lectures Conducted</label>
+                            <input type="number" class="form-control" name="lecturesConducted" id="lecturesConducted" required min="1" placeholder="e.g. 40">
+                        </div>
+                        <div class="col-12 mt-4 text-end">
+                            <button type="button" class="btn btn-light me-2" onclick="resetForm()" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">Add Record</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Your Teaching Records</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Subject Name</th>
+                                <th>Semester</th>
+                                <th class="text-center">Lectures Conducted</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (records.length === 0) { %>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No records found. Fill the form above to add one.</td>
+                                </tr>
+                            <% } else { %>
+                                <% records.forEach((r, index) => { %>
+                                    <tr>
+                                        <td><%= index + 1 %></td>
+                                        <td><%= r.subjectName %></td>
+                                        <td><%= r.semester %></td>
+                                        <td class="text-center"><%= r.lecturesConducted %></td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-secondary me-1" onclick="editRecord(<%= r.id %>, '<%= r.subjectName %>', '<%= r.semester %>', <%= r.lecturesConducted %>)">Edit</button>
+                                            <form action="/faculty/part-b/<%= r.id %>/delete" method="POST" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this record?')">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editRecord(id, subjectName, semester, lectures) {
+        document.getElementById('recordId').value = id;
+        document.getElementById('subjectName').value = subjectName;
+        document.getElementById('semester').value = semester;
+        document.getElementById('lecturesConducted').value = lectures;
+        document.getElementById('submitBtn').textContent = 'Update Record';
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        window.scrollTo(0, 0);
+    }
+    
+    function resetForm() {
+        document.getElementById('recordId').value = '';
+        document.getElementById('subjectName').value = '';
+        document.getElementById('semester').value = '';
+        document.getElementById('lecturesConducted').value = '';
+        document.getElementById('submitBtn').textContent = 'Add Record';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+</script>
+<%- include('../layout_footer') %>

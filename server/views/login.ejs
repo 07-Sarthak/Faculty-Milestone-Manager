@@ -1,0 +1,332 @@
+<%- include('layout_header') %>
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-7 col-lg-6 col-xl-5">
+        <div class="card shadow">
+            <div class="card-header bg-white pb-0 pt-3">
+                <ul class="nav nav-tabs card-header-tabs border-bottom-0" id="authTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold px-4 py-2" id="login-tab" data-bs-toggle="tab"
+                            data-bs-target="#loginPane" type="button" role="tab" aria-controls="loginPane" aria-selected="true" style="font-size: 1.1rem;">
+                            Login
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold px-4 py-2" id="register-tab" data-bs-toggle="tab"
+                            data-bs-target="#registerPane" type="button" role="tab" aria-controls="registerPane" aria-selected="false" style="font-size: 1.1rem;">
+                            Register
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <% if (error) { %>
+                    <div class="alert alert-danger py-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+                    </div>
+                <% } %>
+                <% if (typeof success !== 'undefined' && success) { %>
+                    <div class="alert alert-success py-3" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+                    </div>
+                <% } %>
+
+                <div class="tab-content" id="authTabsContent">
+                    <!-- ===== LOGIN PANE ===== -->
+                    <div class="tab-pane fade show active" id="loginPane" role="tabpanel" aria-labelledby="login-tab">
+                        <form action="/login" method="POST">
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Login Role</label>
+                                <select class="form-select form-select-lg" name="role" required>
+                                    <option value="">Select your role...</option>
+                                    <option value="ADMIN">Admin</option>
+                                    <option value="FACULTY">Faculty</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Email address</label>
+                                <input type="email" class="form-control form-control-lg" name="email" required placeholder="name@somaiya.edu" pattern="[a-z0-9._%+\-]+@somaiya\.edu$" oninput="this.value = this.value.toLowerCase()" title="Must be a valid @somaiya.edu lowercase email address">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Password</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control form-control-lg border-end-0" id="loginPassword" name="password" required>
+                                    <button class="btn btn-outline-secondary bg-white border-start-0 text-muted" type="button" id="toggleLoginPwd" tabindex="-1">
+                                        <i class="bi bi-eye" id="loginPwdIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">Login</button>
+                        </form>
+                        <div class="mt-4 pt-3 border-top text-muted small text-center">
+                            <p class="fw-semibold mb-1">Default credentials:</p>
+                            <p class="mb-1">Admin: <code class="text-danger">admin@somaiya.edu</code> / <code class="text-danger">admin123</code></p>
+                            <p class="mb-0">Faculty: <code class="text-danger">sarthak.h@somaiya.edu</code> / <code class="text-danger">sarthak123</code></p>
+                        </div>
+                    </div>
+
+                    <!-- ===== REGISTER PANE ===== -->
+                    <div class="tab-pane fade" id="registerPane" role="tabpanel" aria-labelledby="register-tab">
+                        <form action="/register" method="POST" id="registerForm">
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Full Name</label>
+                                <input type="text" class="form-control form-control-lg" name="name" required placeholder="Dr. Rohan Shah">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Email address</label>
+                                <input type="email" class="form-control form-control-lg" name="email" required placeholder="name@somaiya.edu" pattern="[a-z0-9._%+\-]+@somaiya\.edu$" oninput="this.value = this.value.toLowerCase()" title="Must be a valid @somaiya.edu lowercase email address">
+                                <div class="form-text text-muted">Must be a valid @somaiya.edu lowercase email address.</div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Password</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control form-control-lg border-end-0" id="regPassword" name="password" required minlength="6" placeholder="At least 6 characters">
+                                    <button class="btn btn-outline-secondary bg-white border-start-0 text-muted" type="button" id="toggleRegPwd" tabindex="-1">
+                                        <i class="bi bi-eye" id="regPwdIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Confirm Password</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control form-control-lg border-end-0" id="regConfirmPassword" required placeholder="Re-enter password">
+                                    <button class="btn btn-outline-secondary bg-white border-start-0 text-muted" type="button" id="toggleConfirmPwd" tabindex="-1">
+                                        <i class="bi bi-eye" id="confirmPwdIcon"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback" id="passwordError">Passwords do not match.</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">Register</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== Password Toggle Logic =====
+    function setupPasswordToggle(toggleId, inputId, iconId) {
+        const toggleBtn = document.getElementById(toggleId);
+        const inputField = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        
+        if (toggleBtn && inputField && icon) {
+            toggleBtn.addEventListener('click', () => {
+                if (inputField.type === 'password') {
+                    inputField.type = 'text';
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                } else {
+                    inputField.type = 'password';
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            });
+        }
+    }
+
+    setupPasswordToggle('toggleLoginPwd', 'loginPassword', 'loginPwdIcon');
+    setupPasswordToggle('toggleRegPwd', 'regPassword', 'regPwdIcon');
+    setupPasswordToggle('toggleConfirmPwd', 'regConfirmPassword', 'confirmPwdIcon');
+
+    // ===== Validation Helpers =====
+    const EMAIL_REGEX = /^[a-z0-9._%+\-]+@somaiya\.edu$/;
+
+    function showValid(input, feedbackEl) {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        if (feedbackEl) feedbackEl.style.display = 'none';
+    }
+
+    function showInvalid(input, feedbackEl, message) {
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+        if (feedbackEl) {
+            feedbackEl.textContent = message;
+            feedbackEl.style.display = 'block';
+        }
+    }
+
+    function clearValidation(input, feedbackEl) {
+        input.classList.remove('is-valid', 'is-invalid');
+        if (feedbackEl) feedbackEl.style.display = 'none';
+    }
+
+    // Helper to create feedback div after an element if it doesn't exist
+    function ensureFeedbackDiv(input, id) {
+        let fb = document.getElementById(id);
+        if (!fb) {
+            fb = document.createElement('div');
+            fb.id = id;
+            fb.className = 'invalid-feedback';
+            fb.style.display = 'none';
+            // Insert after the input (or its parent input-group)
+            const parent = input.closest('.input-group') || input;
+            parent.parentNode.insertBefore(fb, parent.nextSibling);
+        }
+        return fb;
+    }
+
+    // ===== LOGIN FORM Validations =====
+    const loginForm = document.querySelector('#loginPane form');
+    const loginRole = loginForm.querySelector('select[name="role"]');
+    const loginEmail = loginForm.querySelector('input[name="email"]');
+    const loginPwd = document.getElementById('loginPassword');
+    const loginSubmitBtn = loginForm.querySelector('button[type="submit"]');
+
+    const loginRoleFb = ensureFeedbackDiv(loginRole, 'loginRoleFeedback');
+    const loginEmailFb = ensureFeedbackDiv(loginEmail, 'loginEmailFeedback');
+    const loginPwdFb = ensureFeedbackDiv(loginPwd.closest('.input-group'), 'loginPwdFeedback');
+
+    function validateLoginRole() {
+        if (!loginRole.value) {
+            showInvalid(loginRole, loginRoleFb, 'Please select your role.');
+            return false;
+        }
+        showValid(loginRole, loginRoleFb);
+        return true;
+    }
+
+    function validateLoginEmail() {
+        const val = loginEmail.value.trim();
+        if (!val) { clearValidation(loginEmail, loginEmailFb); return false; }
+        if (!EMAIL_REGEX.test(val)) {
+            showInvalid(loginEmail, loginEmailFb, 'Must be a valid @somaiya.edu email (lowercase).');
+            return false;
+        }
+        showValid(loginEmail, loginEmailFb);
+        return true;
+    }
+
+    function validateLoginPwd() {
+        const val = loginPwd.value;
+        if (!val) { clearValidation(loginPwd, loginPwdFb); return false; }
+        if (val.length < 6) {
+            showInvalid(loginPwd, loginPwdFb, 'Password must be at least 6 characters.');
+            return false;
+        }
+        showValid(loginPwd, loginPwdFb);
+        return true;
+    }
+
+    function updateLoginBtn() {
+        const allValid = loginRole.value && EMAIL_REGEX.test(loginEmail.value.trim()) && loginPwd.value.length >= 6;
+        loginSubmitBtn.disabled = !allValid;
+        loginSubmitBtn.classList.toggle('opacity-50', !allValid);
+    }
+
+    loginRole.addEventListener('change', () => { validateLoginRole(); updateLoginBtn(); });
+    loginEmail.addEventListener('input', () => { validateLoginEmail(); updateLoginBtn(); });
+    loginPwd.addEventListener('input', () => { validateLoginPwd(); updateLoginBtn(); });
+
+    // Initial state: disable login button
+    updateLoginBtn();
+
+    loginForm.addEventListener('submit', function(e) {
+        const roleOk = validateLoginRole();
+        const emailOk = validateLoginEmail();
+        const pwdOk = validateLoginPwd();
+        if (!roleOk || !emailOk || !pwdOk) {
+            e.preventDefault();
+        }
+    });
+
+    // ===== REGISTER FORM Validations =====
+    const registerForm = document.getElementById('registerForm');
+    const regName = registerForm.querySelector('input[name="name"]');
+    const regEmail = registerForm.querySelector('input[name="email"]');
+    const regPassword = document.getElementById('regPassword');
+    const regConfirm = document.getElementById('regConfirmPassword');
+    const regSubmitBtn = registerForm.querySelector('button[type="submit"]');
+
+    const regNameFb = ensureFeedbackDiv(regName, 'regNameFeedback');
+    const regEmailFb = ensureFeedbackDiv(regEmail, 'regEmailFeedback');
+    const regPwdFb = ensureFeedbackDiv(regPassword.closest('.input-group'), 'regPwdFeedback');
+    const regConfirmFb = document.getElementById('passwordError');
+
+    function validateRegName() {
+        const val = regName.value.trim();
+        if (!val) { clearValidation(regName, regNameFb); return false; }
+        if (val.length < 2) {
+            showInvalid(regName, regNameFb, 'Name must be at least 2 characters.');
+            return false;
+        }
+        showValid(regName, regNameFb);
+        return true;
+    }
+
+    function validateRegEmail() {
+        const val = regEmail.value.trim();
+        if (!val) { clearValidation(regEmail, regEmailFb); return false; }
+        if (!EMAIL_REGEX.test(val)) {
+            showInvalid(regEmail, regEmailFb, 'Must be a valid @somaiya.edu email (lowercase).');
+            return false;
+        }
+        showValid(regEmail, regEmailFb);
+        return true;
+    }
+
+    function validateRegPwd() {
+        const val = regPassword.value;
+        if (!val) { clearValidation(regPassword, regPwdFb); return false; }
+        if (val.length < 6) {
+            showInvalid(regPassword, regPwdFb, 'Password must be at least 6 characters.');
+            return false;
+        }
+        showValid(regPassword, regPwdFb);
+        // Re-check confirm password when password changes
+        if (regConfirm.value) validateRegConfirm();
+        return true;
+    }
+
+    function validateRegConfirm() {
+        const val = regConfirm.value;
+        if (!val) { clearValidation(regConfirm, regConfirmFb); return false; }
+        if (val !== regPassword.value) {
+            showInvalid(regConfirm, regConfirmFb, 'Passwords do not match.');
+            regConfirm.setCustomValidity('Passwords do not match');
+            return false;
+        }
+        showValid(regConfirm, regConfirmFb);
+        regConfirm.setCustomValidity('');
+        return true;
+    }
+
+    function updateRegBtn() {
+        const allValid = regName.value.trim().length >= 2 
+            && EMAIL_REGEX.test(regEmail.value.trim()) 
+            && regPassword.value.length >= 6 
+            && regConfirm.value === regPassword.value && regConfirm.value.length > 0;
+        regSubmitBtn.disabled = !allValid;
+        regSubmitBtn.classList.toggle('opacity-50', !allValid);
+    }
+
+    regName.addEventListener('input', () => { validateRegName(); updateRegBtn(); });
+    regEmail.addEventListener('input', () => { validateRegEmail(); updateRegBtn(); });
+    regPassword.addEventListener('input', () => { validateRegPwd(); updateRegBtn(); });
+    regConfirm.addEventListener('input', () => { validateRegConfirm(); updateRegBtn(); });
+
+    // Initial state: disable register button
+    updateRegBtn();
+
+    registerForm.addEventListener('submit', function(e) {
+        const nameOk = validateRegName();
+        const emailOk = validateRegEmail();
+        const pwdOk = validateRegPwd();
+        const confirmOk = validateRegConfirm();
+        if (!nameOk || !emailOk || !pwdOk || !confirmOk) {
+            e.preventDefault();
+        }
+    });
+
+    // ===== Tab switch from query param =====
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('tab') === 'register') {
+            const registerTab = document.getElementById('register-tab');
+            if (registerTab) registerTab.click();
+        }
+    });
+</script>
+<%- include('layout_footer') %>

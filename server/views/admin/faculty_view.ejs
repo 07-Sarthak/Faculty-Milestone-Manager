@@ -1,0 +1,821 @@
+<%- include('../layout_header') %>
+<div class="row mb-4 mt-3 align-items-center">
+    <div class="col-md-7 col-lg-8">
+        <h2 class="mb-1 fw-bold text-dark">Faculty Assessment & Review</h2>
+        <p class="text-muted mb-0">Reviewing milestones and adding administrative remarks for <strong><%= faculty.email %></strong></p>
+    </div>
+    
+    <!-- Academic Year Selector -->
+    <div class="col-md-5 col-lg-4 text-md-end mt-3 mt-md-0">
+        <form id="yearSelectForm" class="d-flex align-items-center justify-content-md-end gap-2">
+            <input type="hidden" name="facultyId" value="<%= faculty.id %>">
+            <label class="form-label mb-0 fw-bold text-secondary small text-nowrap">Academic Year:</label>
+            <select class="form-select form-select-sm w-auto" name="yearId" onchange="this.form.submit()">
+                <% allYears.forEach(y => { %>
+                    <option value="<%= y.id %>" <%= y.id === selectedYear.id ? 'selected' : '' %>>
+                        <%= y.label %> <%= y.isActive ? '(Active)' : '(Closed)' %>
+                    </option>
+                <% }) %>
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Faculty Summary Card & Remarks Box -->
+    <div class="col-lg-4">
+        <!-- Faculty Metadata -->
+        <div class="card border-0 shadow-sm mb-4 bg-white">
+            <div class="card-body p-4">
+                <div class="text-center pb-3 border-bottom mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <%= faculty.profile ? faculty.profile.name.charAt(0) : 'U' %>
+                    </div>
+                    <h5 class="fw-bold mb-1"><%= faculty.profile ? faculty.profile.name : 'Not Setup' %></h5>
+                    <span class="badge bg-light text-dark border"><%= faculty.profile ? faculty.profile.designation : 'Faculty' %></span>
+                </div>
+                
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2"><strong>Email:</strong> <span class="text-muted"><%= faculty.email %></span></li>
+                    <li class="mb-2"><strong>Dept:</strong> <span class="text-muted"><%= faculty.profile ? faculty.profile.department : '-' %></span></li>
+                    <li class="mb-2"><strong>Phone:</strong> <span class="text-muted"><%= faculty.profile ? faculty.profile.phone : '-' %></span></li>
+                    <li class="mb-2"><strong>Qualification:</strong> <span class="text-muted d-block mt-1 bg-light p-2 rounded" style="white-space: pre-line;"><%= faculty.profile ? faculty.profile.qualification : 'Not Filled' %></span></li>
+                    <li class="mb-0"><strong>Promotion Details:</strong> <span class="text-muted d-block mt-1 bg-light p-2 rounded" style="white-space: pre-line;"><%= faculty.profile ? faculty.profile.promotionDetails : 'Not Filled' %></span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Admin Remarks Box -->
+        <div class="card border-0 shadow-sm mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-chat-left-text-fill me-2"></i>Admin Remarks</h6>
+            </div>
+            <div class="card-body p-4">
+                <form action="/admin/faculty/<%= faculty.id %>/remarks" method="POST">
+                    <input type="hidden" name="yearId" value="<%= selectedYear.id %>">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-bold">Remarks for Academic Year <%= selectedYear.label %></label>
+                        <textarea class="form-control" name="content" rows="5" required placeholder="Enter review notes, performance remarks, or ratings..."><%= currentRemark ? currentRemark.content : '' %></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-save me-1"></i>Save Remarks
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Report Generation Button -->
+        <div class="d-grid mb-4">
+            <a href="/admin/faculty/<%= faculty.id %>/report?yearId=<%= selectedYear.id %>" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i>View Assessment Form & PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Milestones Lists -->
+    <div class="col-lg-8">
+        <!-- Teaching Records -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-journal-text me-2"></i>Part B Category I: Teaching Records (<%= teachingRecords.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Subject Name</th>
+                                <th>Class</th>
+                                <th>Sem</th>
+                                <th class="text-center">Target</th>
+                                <th class="text-center">Conducted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (teachingRecords.length === 0) { %>
+                                <tr><td colspan="5" class="text-center text-muted py-4">No teaching records filled for this academic year.</td></tr>
+                            <% } else { %>
+                                <% teachingRecords.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.subjectName %></strong></td>
+                                        <td><%= r.class %></td>
+                                        <td>Sem <%= r.semester %></td>
+                                        <td class="text-center"><%= r.targetLectures %></td>
+                                        <td class="text-center"><%= r.lecturesConducted %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Records -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-briefcase me-2"></i>Part B Category II: Work & Responsibilities (<%= workRecords.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Title</th>
+                                <th>Category</th>
+                                <th>Dates</th>
+                                <th>Supporting Doc</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (workRecords.length === 0) { %>
+                                <tr><td colspan="4" class="text-center text-muted py-4">No work/responsibility records registered.</td></tr>
+                            <% } else { %>
+                                <% workRecords.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3">
+                                            <strong><%= r.title %></strong>
+                                            <div class="small text-muted text-truncate" style="max-width: 200px;"><%= r.description %></div>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border"><%= r.category %></span></td>
+                                        <td><small><%= new Date(r.startDate).toLocaleDateString() %> - <%= new Date(r.endDate).toLocaleDateString() %></small></td>
+                                        <td>
+                                            <% if (r.filepath) { %>
+                                                <a href="<%= r.filepath %>" target="_blank" class="btn btn-sm btn-link p-0 text-decoration-none">
+                                                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i> View
+                                                </a>
+                                            <% } else { %>
+                                                <span class="text-muted small">None</span>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Publications -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-file-earmark-post me-2"></i>Part B Category III: Publications (<%= publications.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Publication Title</th>
+                                <th>Type</th>
+                                <th>Publisher</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (publications.length === 0) { %>
+                                <tr><td colspan="4" class="text-center text-muted py-4">No publications records registered.</td></tr>
+                            <% } else { %>
+                                <% publications.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3">
+                                            <strong><%= r.title %></strong>
+                                            <% if (r.journal) { %><div class="small text-primary"><%= r.journal %></div><% } %>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border"><%= r.type %></span></td>
+                                        <td><%= r.publisher %></td>
+                                        <td><small><%= new Date(r.date).toLocaleDateString() %></small></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category II: Activities & Claimed Scores -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-briefcase-fill me-2"></i>Part B Category II: Co-curricular & Extension Activities (<%= activities.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Activity Name</th>
+                                <th>Category Type</th>
+                                <th class="text-center">Avg Hours/Week</th>
+                                <th class="text-center">Claimed Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (activities.length === 0) { %>
+                                <tr><td colspan="4" class="text-center text-muted py-4">No Category II activities registered.</td></tr>
+                            <% } else { %>
+                                <% activities.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.activityName %></strong></td>
+                                        <td><span class="badge bg-light text-dark border">Type <%= r.categoryType %></span></td>
+                                        <td class="text-center"><%= r.avgHoursPerWeek %> hrs/wk</td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Chapters -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-book-half me-2"></i>Part B Category III: Books & Book Chapters (<%= bookChapters.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Book Title</th>
+                                <th>Publisher</th>
+                                <th>ISBN/ISSN</th>
+                                <th class="text-center">Self Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (bookChapters.length === 0) { %>
+                                <tr><td colspan="4" class="text-center text-muted py-4">No book chapters registered.</td></tr>
+                            <% } else { %>
+                                <% bookChapters.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3">
+                                            <strong><%= r.bookTitle %></strong>
+                                            <% if (r.title) { %><div class="small text-muted">Chapter: <%= r.title %></div><% } %>
+                                        </td>
+                                        <td><%= r.editorPublisher %></td>
+                                        <td class="font-monospace small"><%= r.issnIsbnNo || '-' %></td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sponsored Research Projects -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-clipboard-data me-2"></i>Part B Category III: Sponsored Research Projects (<%= researchProjects.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Project Title</th>
+                                <th>Agency</th>
+                                <th>Grant Amount</th>
+                                <th class="text-center">Self Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (researchProjects.length === 0) { %>
+                                <tr><td colspan="4" class="text-center text-muted py-4">No research projects registered.</td></tr>
+                            <% } else { %>
+                                <% researchProjects.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.title %></strong><br><small class="text-secondary">Type: <%= r.projectType %></small></td>
+                                        <td><%= r.agency %></td>
+                                        <td><%= r.grantAmount %> Lakhs</td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Research Guidance -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-people me-2"></i>Part B Category III: Research Guidance (<%= researchGuidance.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Degree Level</th>
+                                <th class="text-center">Enrolled</th>
+                                <th class="text-center">Submitted</th>
+                                <th class="text-center">Awarded</th>
+                                <th class="text-center">Self Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (researchGuidance.length === 0) { %>
+                                <tr><td colspan="5" class="text-center text-muted py-4">No research guidance registered.</td></tr>
+                            <% } else { %>
+                                <% researchGuidance.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.degreeType === 'PHD' ? 'Ph.D.' : 'M.Phil / M.E.' %> Guidance</strong></td>
+                                        <td class="text-center"><%= r.noEnrolled %></td>
+                                        <td class="text-center"><%= r.thesisSubmitted %></td>
+                                        <td class="text-center"><%= r.degreeAwarded %></td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- FDP Records / Training Courses -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-file-earmark-check me-2"></i>Part B Category III: FDPs & Training Courses (<%= fdpRecords.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Programme Title</th>
+                                <th>Duration</th>
+                                <th>Organized By</th>
+                                <th>Attached Certificate</th>
+                                <th class="text-center">Self Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (fdpRecords.length === 0) { %>
+                                <tr><td colspan="5" class="text-center text-muted py-4">No FDPs or training courses registered.</td></tr>
+                            <% } else { %>
+                                <% fdpRecords.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.programme %></strong></td>
+                                        <td><%= r.duration %></td>
+                                        <td><%= r.organizedBy %></td>
+                                        <td>
+                                            <% if (r.filepath) { %>
+                                                <a href="<%= r.filepath %>" target="_blank" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold text-danger">
+                                                    <i class="bi bi-file-earmark-pdf-fill me-1"></i><%= r.filename %>
+                                                </a>
+                                            <% } else { %>
+                                                <span class="text-muted small">None</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Papers Presented -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-presentation-play me-2"></i>Part B Category III: Papers Presented in Conferences (<%= papersPresented.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Paper Title</th>
+                                <th>Conference</th>
+                                <th>Organized By</th>
+                                <th class="text-center">Level</th>
+                                <th class="text-center">Self Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (papersPresented.length === 0) { %>
+                                <tr><td colspan="5" class="text-center text-muted py-4">No paper presentations registered.</td></tr>
+                            <% } else { %>
+                                <% papersPresented.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.titleOfPaper %></strong></td>
+                                        <td><%= r.titleOfConference %></td>
+                                        <td><%= r.organizedBy %></td>
+                                        <td class="text-center"><span class="badge bg-light text-dark border"><%= r.level === 'I' ? 'Int' : r.level === 'N' ? 'Nat' : 'State/Univ' %></span></td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invited Lectures -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-megaphone me-2"></i>Part B Category III: Invited Lectures & Keynotes (<%= invitedLectures.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Lecture Title</th>
+                                <th>Event/Conference</th>
+                                <th>Organized By</th>
+                                <th class="text-center">Level</th>
+                                <th class="text-center">Self Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (invitedLectures.length === 0) { %>
+                                <tr><td colspan="5" class="text-center text-muted py-4">No invited lectures registered.</td></tr>
+                            <% } else { %>
+                                <% invitedLectures.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.titleOfLecture %></strong></td>
+                                        <td><%= r.titleOfConference %></td>
+                                        <td><%= r.organizedBy %></td>
+                                        <td class="text-center"><span class="badge bg-light text-dark border"><%= r.level === 'I' ? 'Int' : r.level === 'N' ? 'Nat' : 'State/Univ' %></span></td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Awards and Fellowships -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-award-fill me-2"></i>Part B Category III: Awards, Fellowships & Patents (<%= awardRecords.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Award / Patent Details</th>
+                                <th>Agency</th>
+                                <th class="text-center">Level</th>
+                                <th class="text-center">Self Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (awardRecords.length === 0) { %>
+                                <tr><td colspan="4" class="text-center text-muted py-4">No awards or patents registered.</td></tr>
+                            <% } else { %>
+                                <% awardRecords.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3">
+                                            <strong><%= r.awardName %></strong>
+                                            <% if (r.fellowshipPostDoc) { %><div class="small text-muted">Fellowship: <%= r.fellowshipPostDoc %></div><% } %>
+                                        </td>
+                                        <td><%= r.agency %></td>
+                                        <td class="text-center"><span class="badge bg-light text-dark border"><%= r.level === 'I' ? 'Int' : r.level === 'N' ? 'Nat' : 'Local/State' %></span></td>
+                                        <td class="text-center fw-bold"><%= r.selfScore %></td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- General Certificates (Secondary/Legacy Uploads) -->
+        <div class="card shadow-sm border-0 mb-4 bg-white">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-award me-2"></i>Legacy General Certificates (<%= certificates.length %>)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Title</th>
+                                <th>File Name</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (certificates.length === 0) { %>
+                                <tr><td colspan="3" class="text-center text-muted py-3">No legacy certificates uploaded.</td></tr>
+                            <% } else { %>
+                                <% certificates.forEach(r => { %>
+                                    <tr>
+                                        <td class="ps-3"><strong><%= r.certName || 'Unnamed' %></strong></td>
+                                        <td class="small text-muted font-monospace"><%= r.filename %></td>
+                                        <td class="text-end pe-3">
+                                            <a href="<%= r.filepath %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> View Doc
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Somaiya Appraisal Verification & grading Panel -->
+        <div class="card shadow-sm border-0 mb-5 bg-white border-top border-primary border-4">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-check2-square me-2"></i>Somaiya PBAS Score Verification & Sign-off Panel</h4>
+            </div>
+            <div class="card-body p-4">
+                <form action="/admin/faculty/<%= faculty.id %>/verify" method="POST" id="verifyForm">
+                    <input type="hidden" name="yearId" value="<%= selectedYear.id %>">
+                    
+                    <div class="accordion mb-4" id="scoreAccordion">
+                        <!-- Category I Score Verification -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingCat1">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCat1" aria-expanded="true">
+                                    <strong>Part B Category I: Teaching Activity Scores (Max: 150)</strong>
+                                </button>
+                            </h2>
+                            <div id="collapseCat1" class="accordion-collapse collapse show" data-bs-parent="#scoreAccordion">
+                                <div class="accordion-body bg-light">
+                                    <div class="row g-3">
+                                        <% 
+                                            const cat1Fields = [
+                                                { k: 'a', label: 'I.a: Lectures / Practicals Conducted (Max: 50)' },
+                                                { k: 'b', label: 'I.b: Excess Teaching Load (Max: 5)' },
+                                                { k: 'c', label: 'I.c: Remedial / Revision Lectures (Max: 5)' },
+                                                { k: 'd', label: 'I.d: Learning Material Prepared (Max: 40)' },
+                                                { k: 'e', label: 'I.e: Course Improvement / Lab Development (Max: 25)' },
+                                                { k: 'g', label: 'I.g: Examination Duties Undertaken (Max: 25)' }
+                                            ];
+                                            cat1Fields.forEach(f => {
+                                                const selfVal = score ? score['cat1_' + f.k + '_self'] : 0;
+                                                const verVal = score ? score['cat1_' + f.k + '_verified'] : 0;
+                                        %>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold"><%= f.label %></label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text bg-white text-secondary small">Claimed: <%= selfVal %></span>
+                                                    <input type="number" step="0.5" class="form-control text-center font-bold text-success score-input cat1-input" 
+                                                           name="cat1_<%= f.k %>_verified" id="cat1_<%= f.k %>_verified" 
+                                                           value="<%= verVal %>" onchange="calculateTotals()">
+                                                </div>
+                                            </div>
+                                        <% }) %>
+                                        <div class="col-12 mt-3 pt-2 border-top">
+                                            <label class="form-label fw-bold text-primary">Category I Total Verified Score</label>
+                                            <input type="number" readonly class="form-control bg-white font-black fw-bold text-primary" 
+                                                   name="cat1_total_verified" id="cat1_total_verified" 
+                                                   value="<%= score ? score.cat1_total_verified : 0 %>">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Category II Score Verification -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingCat2">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCat2">
+                                    <strong>Part B Category II: Co-curricular Activity Scores (Max: 100)</strong>
+                                </button>
+                            </h2>
+                            <div id="collapseCat2" class="accordion-collapse collapse" data-bs-parent="#scoreAccordion">
+                                <div class="accordion-body bg-light">
+                                    <div class="row g-3">
+                                        <% 
+                                            const cat2Fields = [
+                                                { k: '1', label: 'II.1: Contribution to Corporate Life (Max: 35)' },
+                                                { k: '2', label: 'II.2: Extension & Field Studies (Max: 25)' },
+                                                { k: '3', label: 'II.3: socio-Cultural/Sports Committees (Max: 20)' },
+                                                { k: '4', label: 'II.4: Professional Development Activities (Max: 20)' }
+                                            ];
+                                            cat2Fields.forEach(f => {
+                                                const selfVal = score ? score['cat2_' + f.k + '_self'] : 0;
+                                                const verVal = score ? score['cat2_' + f.k + '_verified'] : 0;
+                                        %>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold"><%= f.label %></label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text bg-white text-secondary small">Claimed: <%= selfVal %></span>
+                                                    <input type="number" step="0.5" class="form-control text-center font-bold text-success score-input cat2-input" 
+                                                           name="cat2_<%= f.k %>_verified" id="cat2_<%= f.k %>_verified" 
+                                                           value="<%= verVal %>" onchange="calculateTotals()">
+                                                </div>
+                                            </div>
+                                        <% }) %>
+                                        <div class="col-12 mt-3 pt-2 border-top">
+                                            <label class="form-label fw-bold text-primary">Category II Total Verified Score</label>
+                                            <input type="number" readonly class="form-control bg-white font-black fw-bold text-primary" 
+                                                   name="cat2_total_verified" id="cat2_total_verified" 
+                                                   value="<%= score ? score.cat2_total_verified : 0 %>">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Category III Score Verification -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingCat3">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCat3">
+                                    <strong>Part B Category III: Research & Publications Scores (Min target: 20)</strong>
+                                </button>
+                            </h2>
+                            <div id="collapseCat3" class="accordion-collapse collapse" data-bs-parent="#scoreAccordion">
+                                <div class="accordion-body bg-light">
+                                    <div class="row g-3">
+                                        <% 
+                                            const cat3Fields = [
+                                                { k: 'a', label: 'III.a: Research Papers in Journals' },
+                                                { k: 'b', label: 'III.b: Books / Chapters Published' },
+                                                { k: 'c', label: 'III.c: Sponsored Research Projects' },
+                                                { k: 'd', label: 'III.d: Research Guidance (Ph.D / M.E.)' },
+                                                { k: 'e_i', label: 'III.e.i: Refresher Courses/FDPs Completed' },
+                                                { k: 'e_ii', label: 'III.e.ii: Papers Presented in Conferences' },
+                                                { k: 'e_iii', label: 'III.e.iii: Invited Lectures / Keynotes' },
+                                                { k: 'f', label: 'III.f: Awards / Fellowships / Patents' }
+                                            ];
+                                            cat3Fields.forEach(f => {
+                                                const selfVal = score ? score['cat3_' + f.k + '_self'] : 0;
+                                                const verVal = score ? score['cat3_' + f.k + '_verified'] : 0;
+                                        %>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold"><%= f.label %></label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text bg-white text-secondary small">Claimed: <%= selfVal %></span>
+                                                    <input type="number" step="0.5" class="form-control text-center font-bold text-success score-input cat3-input" 
+                                                           name="cat3_<%= f.k %>_verified" id="cat3_<%= f.k %>_verified" 
+                                                           value="<%= verVal %>" onchange="calculateTotals()">
+                                                </div>
+                                            </div>
+                                        <% }) %>
+                                        <div class="col-12 mt-3 pt-2 border-top">
+                                            <label class="form-label fw-bold text-primary">Category III Total Verified Score</label>
+                                            <input type="number" readonly class="form-control bg-white font-black fw-bold text-primary" 
+                                                   name="cat3_total_verified" id="cat3_total_verified" 
+                                                   value="<%= score ? score.cat3_total_verified : 0 %>">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grand Totals Display -->
+                    <div class="card bg-primary-subtle border-primary-subtle p-3 mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold mb-0 text-primary-emphasis">Claimed Score Grand Total: <span class="fs-5 fw-extrabold"><%= score ? score.grand_total_self : 0 %></span></h6>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    <span class="fw-bold text-primary-emphasis text-nowrap">Verified Score Grand Total:</span>
+                                    <input type="number" readonly class="form-control text-center font-black fw-bold border-primary text-primary" 
+                                           style="width: 120px;" name="grand_total_verified" id="grand_total_verified" 
+                                           value="<%= score ? score.grand_total_verified : 0 %>">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HOD Grading / Remarks Inputs -->
+                    <div class="card p-3 bg-light border-0 mb-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2 text-dark"><i class="bi bi-clipboard-check me-2"></i>HOD Qualitative Evaluation & Grading</h5>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label small fw-bold">Teaching Grade (Cat I)</label>
+                                <select class="form-select bg-white" name="gradeTeaching">
+                                    <option value="">Select Grade</option>
+                                    <option value="Outstanding" <%= score && score.gradeTeaching === 'Outstanding' ? 'selected' : '' %>>Outstanding</option>
+                                    <option value="Very Good" <%= score && score.gradeTeaching === 'Very Good' ? 'selected' : '' %>>Very Good</option>
+                                    <option value="Positively Good" <%= score && score.gradeTeaching === 'Positively Good' ? 'selected' : '' %>>Positively Good</option>
+                                    <option value="Good" <%= score && score.gradeTeaching === 'Good' ? 'selected' : '' %>>Good</option>
+                                    <option value="Average" <%= score && score.gradeTeaching === 'Average' ? 'selected' : '' %>>Average</option>
+                                    <option value="Below Average" <%= score && score.gradeTeaching === 'Below Average' ? 'selected' : '' %>>Below Average</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label small fw-bold">Extension Grade (Cat II)</label>
+                                <select class="form-select bg-white" name="gradeExtension">
+                                    <option value="">Select Grade</option>
+                                    <option value="Outstanding" <%= score && score.gradeExtension === 'Outstanding' ? 'selected' : '' %>>Outstanding</option>
+                                    <option value="Very Good" <%= score && score.gradeExtension === 'Very Good' ? 'selected' : '' %>>Very Good</option>
+                                    <option value="Positively Good" <%= score && score.gradeExtension === 'Positively Good' ? 'selected' : '' %>>Positively Good</option>
+                                    <option value="Good" <%= score && score.gradeExtension === 'Good' ? 'selected' : '' %>>Good</option>
+                                    <option value="Average" <%= score && score.gradeExtension === 'Average' ? 'selected' : '' %>>Average</option>
+                                    <option value="Below Average" <%= score && score.gradeExtension === 'Below Average' ? 'selected' : '' %>>Below Average</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label small fw-bold">Research Grade (Cat III)</label>
+                                <select class="form-select bg-white" name="gradeResearch">
+                                    <option value="">Select Grade</option>
+                                    <option value="Outstanding" <%= score && score.gradeResearch === 'Outstanding' ? 'selected' : '' %>>Outstanding</option>
+                                    <option value="Very Good" <%= score && score.gradeResearch === 'Very Good' ? 'selected' : '' %>>Very Good</option>
+                                    <option value="Positively Good" <%= score && score.gradeResearch === 'Positively Good' ? 'selected' : '' %>>Positively Good</option>
+                                    <option value="Good" <%= score && score.gradeResearch === 'Good' ? 'selected' : '' %>>Good</option>
+                                    <option value="Average" <%= score && score.gradeResearch === 'Average' ? 'selected' : '' %>>Average</option>
+                                    <option value="Below Average" <%= score && score.gradeResearch === 'Below Average' ? 'selected' : '' %>>Below Average</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label small fw-bold">Administration Grade</label>
+                                <select class="form-select bg-white" name="gradeAdministration">
+                                    <option value="">Select Grade</option>
+                                    <option value="Outstanding" <%= score && score.gradeAdministration === 'Outstanding' ? 'selected' : '' %>>Outstanding</option>
+                                    <option value="Very Good" <%= score && score.gradeAdministration === 'Very Good' ? 'selected' : '' %>>Very Good</option>
+                                    <option value="Positively Good" <%= score && score.gradeAdministration === 'Positively Good' ? 'selected' : '' %>>Positively Good</option>
+                                    <option value="Good" <%= score && score.gradeAdministration === 'Good' ? 'selected' : '' %>>Good</option>
+                                    <option value="Average" <%= score && score.gradeAdministration === 'Average' ? 'selected' : '' %>>Average</option>
+                                    <option value="Below Average" <%= score && score.gradeAdministration === 'Below Average' ? 'selected' : '' %>>Below Average</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-danger">OVERALL PERFORMANCE GRADING</label>
+                            <select class="form-select bg-white fw-bold border-danger" name="overallGrading">
+                                <option value="">Select Overall Grade</option>
+                                <option value="Outstanding (A+)" <%= score && score.overallGrading === 'Outstanding (A+)' ? 'selected' : '' %>>Outstanding (A+)</option>
+                                <option value="Very Good (A)" <%= score && score.overallGrading === 'Very Good (A)' ? 'selected' : '' %>>Very Good (A)</option>
+                                <option value="Positively Good (B+)" <%= score && score.overallGrading === 'Positively Good (B+)' ? 'selected' : '' %>>Positively Good (B+)</option>
+                                <option value="Good (B)" <%= score && score.overallGrading === 'Good (B)' ? 'selected' : '' %>>Good (B)</option>
+                                <option value="Average (B-)" <%= score && score.overallGrading === 'Average (B-)' ? 'selected' : '' %>>Average (B-)</option>
+                                <option value="Below Average (C)" <%= score && score.overallGrading === 'Below Average (C)' ? 'selected' : '' %>>Below Average (C)</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">HOD Grading Justification</label>
+                                <textarea class="form-control bg-white" name="justification" rows="3" placeholder="Enter justification for outstanding / below average gradings..."><%= score ? score.justification : '' %></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">HOD Improvement Suggestions</label>
+                                <textarea class="form-control bg-white" name="hodRemarksSuggestions" rows="3" placeholder="Enter comments or suggestions for academic improvement..."><%= score ? score.hodRemarksSuggestions : '' %></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Principal Review & Appraisal Comments</label>
+                            <textarea class="form-control bg-white font-serif" name="principalRemarks" rows="2" placeholder="Principal comments or notes (Appreciation / Adverse remarks)..."><%= score ? score.principalRemarks : '' %></textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg shadow"><i class="bi bi-file-earmark-check-fill me-1"></i>Save Scorecard Verification</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            function calculateTotals() {
+                const cat1Keys = ['a', 'b', 'c', 'd', 'e', 'g'];
+                let cat1Total = 0;
+                cat1Keys.forEach(k => {
+                    cat1Total += parseFloat(document.getElementById('cat1_' + k + '_verified').value) || 0;
+                });
+                document.getElementById('cat1_total_verified').value = cat1Total;
+
+                const cat2Keys = ['1', '2', '3', '4'];
+                let cat2Total = 0;
+                cat2Keys.forEach(k => {
+                    cat2Total += parseFloat(document.getElementById('cat2_' + k + '_verified').value) || 0;
+                });
+                document.getElementById('cat2_total_verified').value = cat2Total;
+
+                const cat3Keys = ['a', 'b', 'c', 'd', 'e_i', 'e_ii', 'e_iii', 'f'];
+                let cat3Total = 0;
+                cat3Keys.forEach(k => {
+                    cat3Total += parseFloat(document.getElementById('cat3_' + k + '_verified').value) || 0;
+                });
+                document.getElementById('cat3_total_verified').value = cat3Total;
+
+                document.getElementById('grand_total_verified').value = cat1Total + cat2Total + cat3Total;
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                calculateTotals();
+            });
+        </script>
+    </div>
+</div>
+<%- include('../layout_footer') %>

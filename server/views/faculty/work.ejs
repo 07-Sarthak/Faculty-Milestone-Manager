@@ -1,0 +1,161 @@
+<%- include('../layout_header') %>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Work & Responsibility Records</h2>
+                <p class="text-muted mb-0">Academic Year: <span class="badge bg-primary"><%= activeYear.label %></span> 
+                    <% if (!activeYear.isActive) { %><span class="badge bg-danger">Read-Only</span><% } %>
+                </p>
+            </div>
+            <a href="/faculty/dashboard" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+        </div>
+
+        <% if (activeYear.isActive) { %>
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-white">
+                <h5 class="mb-0" id="formTitle">Add Work Record</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/faculty/work" method="POST" enctype="multipart/form-data" id="workForm">
+                    <input type="hidden" name="id" id="recordId" value="">
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Title / Responsibility</label>
+                            <input type="text" class="form-control" name="title" id="title" required placeholder="e.g. Exam Cell Co-ordinator">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" name="category" id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Administrative">Administrative Responsibility</option>
+                                <option value="Research & Development">Research & Development</option>
+                                <option value="Extra-Curricular">Extra-Curricular / Student Activity</option>
+                                <option value="Departmental Committee">Departmental Committee</option>
+                                <option value="Other">Other Duty</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description / Nature of Work</label>
+                            <textarea class="form-control" name="description" id="description" rows="3" required placeholder="Outline your key roles, responsibilities, and achievements..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-control" name="startDate" id="startDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-control" name="endDate" id="endDate" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Supporting Document (PDF, JPG, PNG)</label>
+                            <input class="form-control" type="file" name="supportingDoc" accept=".pdf,image/*">
+                            <div class="form-text">Upload letters of appointment, completion certificates, or supporting reports (Max 5MB). Leave blank to keep existing.</div>
+                        </div>
+                        <div class="col-12 mt-4 text-end">
+                            <button type="button" class="btn btn-light me-2" onclick="resetForm()" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">Save Work Record</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Your Work & Responsibilities</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Duration</th>
+                                <th>Doc</th>
+                                <% if (activeYear.isActive) { %>
+                                    <th class="text-end">Actions</th>
+                                <% } %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (records.length === 0) { %>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No work records found. Fill the form to add.</td>
+                                </tr>
+                            <% } else { %>
+                                <% records.forEach((r, index) => { %>
+                                    <tr>
+                                        <td><%= index + 1 %></td>
+                                        <td>
+                                            <strong><%= r.title %></strong>
+                                            <div class="small text-muted text-truncate" style="max-width: 250px;"><%= r.description %></div>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border"><%= r.category %></span></td>
+                                        <td>
+                                            <small><%= new Date(r.startDate).toLocaleDateString() %> - <%= new Date(r.endDate).toLocaleDateString() %></small>
+                                        </td>
+                                        <td>
+                                            <% if (r.filepath) { %>
+                                                <a href="<%= r.filepath %>" target="_blank" class="btn btn-sm btn-link p-0 text-decoration-none">
+                                                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i> View
+                                                </a>
+                                            <% } else { %>
+                                                <span class="text-muted small">None</span>
+                                            <% } %>
+                                        </td>
+                                        <% if (activeYear.isActive) { %>
+                                            <td class="text-end">
+                                                <button class="btn btn-sm btn-outline-secondary me-1" 
+                                                        onclick="editRecord(<%= r.id %>, '<%= r.title.replace(/'/g, '\\\'') %>', '<%= r.category %>', '<%= r.description.replace(/'/g, '\\\'').replace(/\n/g, '\\n') %>', '<%= new Date(r.startDate).toISOString().split('T')[0] %>', '<%= new Date(r.endDate).toISOString().split('T')[0] %>')">
+                                                    Edit
+                                                </button>
+                                                <form action="/faculty/work/<%= r.id %>/delete" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this work record?')">Delete</button>
+                                                </form>
+                                            </td>
+                                        <% } %>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editRecord(id, title, category, description, startDate, endDate) {
+        document.getElementById('recordId').value = id;
+        document.getElementById('title').value = title;
+        document.getElementById('category').value = category;
+        document.getElementById('description').value = description;
+        document.getElementById('startDate').value = startDate;
+        document.getElementById('endDate').value = endDate;
+        
+        document.getElementById('formTitle').textContent = 'Edit Work Record';
+        document.getElementById('submitBtn').textContent = 'Update Record';
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        window.scrollTo(0, 0);
+    }
+    
+    function resetForm() {
+        document.getElementById('recordId').value = '';
+        document.getElementById('title').value = '';
+        document.getElementById('category').value = '';
+        document.getElementById('description').value = '';
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = '';
+        
+        document.getElementById('formTitle').textContent = 'Add Work Record';
+        document.getElementById('submitBtn').textContent = 'Save Work Record';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+</script>
+<%- include('../layout_footer') %>

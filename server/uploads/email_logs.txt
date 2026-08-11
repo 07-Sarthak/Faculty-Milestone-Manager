@@ -1,0 +1,495 @@
+
+[2026-06-17T06:55:27.114Z] To: faculty@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-17T06:55:27.143Z] To: faculty@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-17T06:55:27.144Z] To: sujal.chalke@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sujal Chalke,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T04:38:12.126Z] To: aboli.b@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Aboli Bhosale,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part A: Profile details
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T04:38:46.916Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T04:49:40.824Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T04:51:27.788Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T05:07:31.952Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T05:12:36.379Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T05:12:39.575Z] To: aboli.b@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Aboli Bhosale,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part A: Profile details
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T05:12:42.873Z] To: tej.hariya@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Tej Hariya,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T05:12:46.231Z] To: sujal.chalke@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sujal Chalke,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-20T05:23:28.478Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-22T09:10:21.001Z] To: tej.hariya@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Tej Hariya,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2026-27):
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-22T09:10:41.948Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2026-27):
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-06-22T09:10:52.782Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2026-27):
+ - Part B: Teaching records
+ - Part C: Work & Responsibility records
+ - Part D: Publications
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-07-07T16:14:21.173Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-07-24T11:11:33.121Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-07-24T11:12:14.352Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-08-05T13:34:08.424Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part C: Work & Responsibility records
+ - Part E: Certificates uploaded
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-08-05T13:46:33.361Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part A: General Information & Profile details
+ - Part B Category II: Co-Curricular, Extension & Professional Development Activities
+ - Part B Category III (B): Books & Chapters Published
+ - Part B Category III (C): Research Projects & Grants
+ - Part B Category III (D): Research Guidance (M.E. / Ph.D.)
+ - Part B Category III (E)(ii): Papers Presented in Conferences
+ - Part B Category III (E)(iii): Invited Lectures & Keynotes
+ - Part B Category III (F): Awards, Patents & Fellowships
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-08-05T13:50:12.929Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part B Category II: Co-Curricular, Extension & Professional Development Activities
+ - Part B Category III (B): Books & Chapters Published
+ - Part B Category III (C): Research Projects & Grants
+ - Part B Category III (D): Research Guidance (M.E. / Ph.D.)
+ - Part B Category III (E)(ii): Papers Presented in Conferences
+ - Part B Category III (E)(iii): Invited Lectures & Keynotes
+ - Part B Category III (F): Awards, Patents & Fellowships
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================
+
+[2026-08-05T13:57:54.049Z] To: sarthak.h@somaiya.edu
+Subject: Faculty Milestone Manager Reminder
+Body:
+Dear Sarthak Hanamghar,
+
+This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+
+To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
+
+Our records indicate the following sections remain incomplete for the current active Academic Year (2025-26):
+ - Part B Category II: Co-Curricular, Extension & Professional Development Activities
+ - Part B Category III (A): Research Papers in Journals
+ - Part B Category III (B): Books & Chapters Published
+ - Part B Category III (C): Research Projects & Grants
+ - Part B Category III (D): Research Guidance (M.E. / Ph.D.)
+ - Part B Category III (E)(ii): Papers Presented in Conferences
+ - Part B Category III (E)(iii): Invited Lectures & Keynotes
+ - Part B Category III (F): Awards, Patents & Fellowships
+
+Please log in to your dashboard to complete the entries: http://localhost:3000/login
+
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology
+=====================

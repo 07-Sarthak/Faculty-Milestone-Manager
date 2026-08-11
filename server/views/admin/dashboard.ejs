@@ -1,0 +1,388 @@
+<%- include('../layout_header') %>
+<div class="row mb-4 mt-3">
+    <div class="col-12 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Admin Dashboard</h2>
+            <p class="text-muted mb-0">At-a-glance overview of faculty assessment progress for <strong><%= activeYear ? activeYear.label : 'N/A' %></strong>. Faculty reminder emails are sent automatically on the last day of each month.</p>
+        </div>
+    </div>
+</div>
+
+<% if (typeof success !== 'undefined' && success) { %>
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-1"></i><%= success %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-1"></i><%= error %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<% } %>
+
+<!-- Summary Stat Cards -->
+<div class="row mb-4">
+    <div class="col-6 col-lg mb-3">
+        <div class="card shadow-sm border-0 h-100" style="background: linear-gradient(135deg, #e63946 0%, #ef233c 100%);">
+            <div class="card-body text-white">
+                <h6 class="card-title text-uppercase font-monospace mb-1" style="letter-spacing: 1px; font-size: 0.7rem;"><i class="bi bi-people-fill me-1"></i>Total Faculty</h6>
+                <h2 class="display-5 fw-bold mb-0"><%= totalFaculties %></h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-3">
+        <div class="card shadow-sm border-0 h-100" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+            <div class="card-body text-white">
+                <h6 class="card-title text-uppercase font-monospace mb-1" style="letter-spacing: 1px; font-size: 0.7rem;"><i class="bi bi-person-check me-1"></i>Part A (General)</h6>
+                <h2 class="display-5 fw-bold mb-0"><%= filledPartA %></h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-3">
+        <div class="card shadow-sm border-0 h-100" style="background: linear-gradient(135deg, #0dcaf0 0%, #0891b2 100%);">
+            <div class="card-body text-white">
+                <h6 class="card-title text-uppercase font-monospace mb-1" style="letter-spacing: 1px; font-size: 0.7rem;"><i class="bi bi-journal-check me-1"></i>Part B Cat I</h6>
+                <h2 class="display-5 fw-bold mb-0"><%= filledPartB %></h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-3">
+        <div class="card shadow-sm border-0 h-100" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+            <div class="card-body text-white">
+                <h6 class="card-title text-uppercase font-monospace mb-1" style="letter-spacing: 1px; font-size: 0.7rem;"><i class="bi bi-briefcase me-1"></i>Part B Cat II</h6>
+                <h2 class="display-5 fw-bold mb-0"><%= filledPartC %></h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-3">
+        <div class="card shadow-sm border-0 h-100" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+            <div class="card-body text-white">
+                <h6 class="card-title text-uppercase font-monospace mb-1" style="letter-spacing: 1px; font-size: 0.7rem;"><i class="bi bi-book me-1"></i>Part B Cat III</h6>
+                <h2 class="display-5 fw-bold mb-0"><%= filledPartD %></h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-md-8 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-bar-chart-fill me-2"></i>Section-wise Completion</h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 320px;">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-pie-chart-fill me-2"></i>Overall Coverage</h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 320px;">
+                <canvas id="doughnutChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Individual Doughnut Charts Row -->
+<div class="row">
+    <div class="col-6 col-lg mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-2 text-center">
+                <h6 class="mb-0 fw-bold" style="color: #10b981;">Part A: General</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center p-2">
+                <div style="width: 140px; height: 140px;">
+                    <canvas id="chartA"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-2 text-center">
+                <h6 class="mb-0 fw-bold" style="color: #0dcaf0;">Part B Cat I: Teaching</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center p-2">
+                <div style="width: 140px; height: 140px;">
+                    <canvas id="chartB"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-2 text-center">
+                <h6 class="mb-0 fw-bold" style="color: #f59e0b;">Part B Cat II: Work</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center p-2">
+                <div style="width: 140px; height: 140px;">
+                    <canvas id="chartC"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-2 text-center">
+                <h6 class="mb-0 fw-bold" style="color: #8b5cf6;">Part B Cat III: Pubs</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center p-2">
+                <div style="width: 140px; height: 140px;">
+                    <canvas id="chartD"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-2 text-center">
+                <h6 class="mb-0 fw-bold" style="color: #e63946;">Summary: Certs</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center p-2">
+                <div style="width: 140px; height: 140px;">
+                    <canvas id="chartE"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Faculty Progress Roster -->
+<div class="row mt-4">
+    <div class="col-12 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-primary fw-bold"><i class="bi bi-person-lines-fill me-2"></i>Faculty Appraisal Completion Status</h5>
+                <span class="badge bg-light text-dark border">Total Roster: <%= faculties.length %></span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Faculty Member</th>
+                                <th class="text-center">Part A</th>
+                                <th class="text-center">Part B Cat I</th>
+                                <th class="text-center">Part B Cat II</th>
+                                <th class="text-center">Part B Cat III</th>
+                                <th class="text-center">Summary</th>
+                                <th class="text-center">Approval Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (faculties.length === 0) { %>
+                                <tr><td colspan="8" class="text-center text-muted py-4">No faculties registered yet.</td></tr>
+                            <% } else { %>
+                                <% faculties.forEach(f => { 
+                                    const hasPartA = f.profile && f.profile.name;
+                                    const hasPartB = f.teachingRecords && f.teachingRecords.length > 0;
+                                    const hasPartC = f.workRecords && f.workRecords.length > 0;
+                                    const hasPartD = f.publications && f.publications.length > 0;
+                                    const hasPartE = f.certificates && f.certificates.length > 0;
+                                    
+                                    // Match HOD signature
+                                    const facultyScore = scores.find(s => s.userId === f.id);
+                                    const isHodSigned = facultyScore && facultyScore.hodSigned;
+                                    const isPrincipalSigned = facultyScore && facultyScore.principalSigned;
+                                %>
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold"><%= f.profile ? f.profile.name : 'Not Setup Yet' %></div>
+                                            <div class="small text-muted font-monospace"><%= f.email %></div>
+                                        </td>
+                                        <td class="text-center">
+                                            <i class="bi <%= hasPartA ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-muted' %> fs-5"></i>
+                                        </td>
+                                        <td class="text-center">
+                                            <i class="bi <%= hasPartB ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-muted' %> fs-5"></i>
+                                        </td>
+                                        <td class="text-center">
+                                            <i class="bi <%= hasPartC ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-muted' %> fs-5"></i>
+                                        </td>
+                                        <td class="text-center">
+                                            <i class="bi <%= hasPartD ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-muted' %> fs-5"></i>
+                                        </td>
+                                        <td class="text-center">
+                                            <i class="bi <%= hasPartE ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-muted' %> fs-5"></i>
+                                        </td>
+                                        <td class="text-center">
+                                            <% if (isPrincipalSigned) { %>
+                                                <span class="badge bg-purple" style="background-color: #7e22ce !important;"><i class="bi bi-shield-check me-1"></i>Cleared by Principal</span>
+                                            <% } else if (isHodSigned) { %>
+                                                <span class="badge bg-success"><i class="bi bi-check-all me-1"></i>Approved by HOD</span>
+                                            <% } else { %>
+                                                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending Review</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <div class="btn-group">
+                                                <a href="/admin/faculty/<%= f.id %>?yearId=<%= activeYear ? activeYear.id : '' %>" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-check2-square"></i> Review & Verify
+                                                </a>
+                                                <a href="/admin/faculty/<%= f.id %>/report?yearId=<%= activeYear ? activeYear.id : '' %>" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-eye"></i> Form & PDF
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const total = <%= totalFaculties %>;
+    const partA = <%= filledPartA %>;
+    const partB = <%= filledPartB %>;
+    const partC = <%= filledPartC %>;
+    const partD = <%= filledPartD %>;
+    const partE = <%= filledPartE %>;
+
+    const chartColors = ['#10b981', '#0dcaf0', '#f59e0b', '#8b5cf6', '#e63946'];
+    const pendingColor = '#e2e8f0';
+
+    // Bar Chart - Section Completion Overview
+    new Chart(document.getElementById('barChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Part A\n(General)', 'Part B Cat I\n(Teaching)', 'Part B Cat II\n(Co-curricular)', 'Part B Cat III\n(Research)', 'Summary'],
+            datasets: [
+                {
+                    label: 'Completed',
+                    data: [partA, partB, partC, partD, partE],
+                    backgroundColor: chartColors,
+                    borderRadius: 8,
+                    borderSkipped: false
+                },
+                {
+                    label: 'Pending',
+                    data: [total - partA, total - partB, total - partC, total - partD, total - partE],
+                    backgroundColor: pendingColor,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 },
+                    grid: { color: '#f1f5f9' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // Doughnut Chart - Overall Average Coverage
+    const avgCompleted = Math.round(((partA + partB + partC + partD + partE) / (total * 5)) * 100) || 0;
+    new Chart(document.getElementById('doughnutChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'Pending'],
+            datasets: [{
+                data: [avgCompleted, 100 - avgCompleted],
+                backgroundColor: ['#e63946', pendingColor],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ctx.label + ': ' + ctx.raw + '%'
+                    }
+                }
+            }
+        },
+        plugins: [{
+            id: 'centerText',
+            afterDraw(chart) {
+                const { ctx, chartArea: { width, height, top, left } } = chart;
+                ctx.save();
+                ctx.font = 'bold 28px Inter, sans-serif';
+                ctx.fillStyle = '#e63946';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(avgCompleted + '%', left + width / 2, top + height / 2);
+                ctx.restore();
+            }
+        }]
+    });
+
+    // Individual mini doughnut charts
+    function miniDoughnut(canvasId, filled, color) {
+        new Chart(document.getElementById(canvasId).getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Done', 'Pending'],
+                datasets: [{
+                    data: [filled, Math.max(0, total - filled)],
+                    backgroundColor: [color, pendingColor],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '65%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => ctx.label + ': ' + ctx.raw + ' / ' + total
+                        }
+                    }
+                }
+            },
+            plugins: [{
+                id: 'miniCenter',
+                afterDraw(chart) {
+                    const { ctx, chartArea: { width, height, top, left } } = chart;
+                    ctx.save();
+                    ctx.font = 'bold 16px Inter, sans-serif';
+                    ctx.fillStyle = color;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(filled + '/' + total, left + width / 2, top + height / 2);
+                    ctx.restore();
+                }
+            }]
+        });
+    }
+
+    miniDoughnut('chartA', partA, '#10b981');
+    miniDoughnut('chartB', partB, '#0dcaf0');
+    miniDoughnut('chartC', partC, '#f59e0b');
+    miniDoughnut('chartD', partD, '#8b5cf6');
+    miniDoughnut('chartE', partE, '#e63946');
+});
+</script>
+
+<%- include('../layout_footer') %>

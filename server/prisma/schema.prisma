@@ -1,0 +1,298 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int              @id @default(autoincrement())
+  email           String           @unique
+  password        String
+  role            String
+  isActive        Boolean          @default(true)
+  certificates    Certificate[]
+  profile         Profile?
+  publications    Publication[]
+  remarksWritten  Remark[]         @relation("AdminRemarks")
+  remarksReceived Remark[]         @relation("FacultyRemarks")
+  teachingRecords TeachingRecord[]
+  workRecords     WorkRecord[]
+}
+
+model Profile {
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @unique
+  name                String
+  department          String
+  designation         String
+  phone               String
+  qualification       String?
+  promotionDetails    String?
+  gradePay            String   @default("")
+  dateOfLastPromotion String   @default("")
+  address             String   @default("")
+  freshQualifications String   @default("")
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id])
+}
+
+model AcademicYear {
+  id              Int              @id @default(autoincrement())
+  label           String           @unique
+  isActive        Boolean          @default(true)
+  certificates    Certificate[]
+  publications    Publication[]
+  remarks         Remark[]
+  teachingRecords TeachingRecord[]
+  workRecords     WorkRecord[]
+}
+
+model TeachingRecord {
+  id                Int          @id @default(autoincrement())
+  userId            Int
+  academicYearId    Int
+  subjectCode       String       @default("")
+  subjectName       String
+  class             String
+  semester          String
+  targetLectures    Int          @default(40)
+  lecturesConducted Int
+  academicYear      AcademicYear @relation(fields: [academicYearId], references: [id])
+  user              User         @relation(fields: [userId], references: [id])
+}
+
+model WorkRecord {
+  id             Int          @id @default(autoincrement())
+  userId         Int
+  academicYearId Int
+  title          String
+  description    String
+  category       String
+  startDate      DateTime
+  endDate        DateTime
+  filepath       String?
+  uploadedAt     DateTime     @default(now())
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+}
+
+model Publication {
+  id             Int          @id @default(autoincrement())
+  userId         Int
+  academicYearId Int
+  title          String
+  type           String
+  publisher      String
+  journal        String?
+  conference     String?
+  date           DateTime
+  description    String?
+  journalName    String?
+  volumeNo       String?
+  pageNo         String?
+  issnIsbnNo     String?
+  indexing       String?
+  guideMentor    String?
+  selfScore      Float        @default(0)
+  verifiedScore  Float        @default(0)
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+}
+
+model Certificate {
+  id             Int           @id @default(autoincrement())
+  userId         Int
+  academicYearId Int?
+  filename       String
+  filepath       String
+  certName       String?
+  startDate      DateTime?
+  endDate        DateTime?
+  uploadedAt     DateTime      @default(now())
+  academicYear   AcademicYear? @relation(fields: [academicYearId], references: [id])
+  user           User          @relation(fields: [userId], references: [id])
+}
+
+model Remark {
+  id             Int          @id @default(autoincrement())
+  userId         Int
+  academicYearId Int
+  content        String
+  authorId       Int
+  createdAt      DateTime     @default(now())
+  author         User         @relation("AdminRemarks", fields: [authorId], references: [id])
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  user           User         @relation("FacultyRemarks", fields: [userId], references: [id])
+}
+
+model AppraisalScore {
+  id                    Int      @id @default(autoincrement())
+  userId                Int
+  academicYearId        Int
+  cat1_a_self           Float    @default(0)
+  cat1_a_verified       Float    @default(0)
+  cat1_b_self           Float    @default(0)
+  cat1_b_verified       Float    @default(0)
+  cat1_c_self           Float    @default(0)
+  cat1_c_verified       Float    @default(0)
+  cat1_d_self           Float    @default(0)
+  cat1_d_verified       Float    @default(0)
+  cat1_e_self           Float    @default(0)
+  cat1_e_verified       Float    @default(0)
+  cat1_g_self           Float    @default(0)
+  cat1_g_verified       Float    @default(0)
+  cat1_total_self       Float    @default(0)
+  cat1_total_verified   Float    @default(0)
+  cat2_1_self           Float    @default(0)
+  cat2_1_verified       Float    @default(0)
+  cat2_2_self           Float    @default(0)
+  cat2_2_verified       Float    @default(0)
+  cat2_3_self           Float    @default(0)
+  cat2_3_verified       Float    @default(0)
+  cat2_4_self           Float    @default(0)
+  cat2_4_verified       Float    @default(0)
+  cat2_total_self       Float    @default(0)
+  cat2_total_verified   Float    @default(0)
+  cat3_a_self           Float    @default(0)
+  cat3_a_verified       Float    @default(0)
+  cat3_b_self           Float    @default(0)
+  cat3_b_verified       Float    @default(0)
+  cat3_c_self           Float    @default(0)
+  cat3_c_verified       Float    @default(0)
+  cat3_d_self           Float    @default(0)
+  cat3_d_verified       Float    @default(0)
+  cat3_e_i_self         Float    @default(0)
+  cat3_e_i_verified     Float    @default(0)
+  cat3_e_ii_self        Float    @default(0)
+  cat3_e_ii_verified    Float    @default(0)
+  cat3_e_iii_self       Float    @default(0)
+  cat3_e_iii_verified   Float    @default(0)
+  cat3_f_self           Float    @default(0)
+  cat3_f_verified       Float    @default(0)
+  cat3_total_self       Float    @default(0)
+  cat3_total_verified   Float    @default(0)
+  grand_total_self      Float    @default(0)
+  grand_total_verified  Float    @default(0)
+  gradeTeaching         String   @default("")
+  gradeExtension        String   @default("")
+  gradeResearch         String   @default("")
+  gradeAdministration   String   @default("")
+  overallGrading        String   @default("")
+  justification         String   @default("")
+  hodComments           String   @default("")
+  hodRemarksSuggestions String   @default("")
+  principalRemarks      String   @default("")
+  hodSigned             Boolean  @default(false)
+  principalSigned       Boolean  @default(false)
+  createdAt             DateTime @default(now())
+
+  @@unique([userId, academicYearId])
+}
+
+model CategoryIIActivity {
+  id              Int    @id @default(autoincrement())
+  userId          Int
+  academicYearId  Int
+  categoryType    String
+  activityName    String
+  avgHoursPerWeek String
+  selfScore       Float  @default(0)
+  verifiedScore   Float  @default(0)
+}
+
+model BookChapter {
+  id              Int    @id @default(autoincrement())
+  userId          Int
+  academicYearId  Int
+  title           String
+  bookTitle       String
+  editorPublisher String
+  issnIsbnNo      String
+  peerReviewed    String
+  noOfCoauthors   Int
+  isMainAuthor    String
+  selfScore       Float  @default(0)
+  verifiedScore   Float  @default(0)
+}
+
+model ResearchProject {
+  id             Int     @id @default(autoincrement())
+  userId         Int
+  academicYearId Int
+  title          String
+  agency         String
+  period         String
+  grantAmount    Float
+  projectType    String
+  outcome        String?
+  selfScore      Float   @default(0)
+  verifiedScore  Float   @default(0)
+}
+
+model ResearchGuidance {
+  id              Int    @id @default(autoincrement())
+  userId          Int
+  academicYearId  Int
+  degreeType      String
+  noEnrolled      Int    @default(0)
+  thesisSubmitted Int    @default(0)
+  degreeAwarded   Int    @default(0)
+  selfScore       Float  @default(0)
+  verifiedScore   Float  @default(0)
+}
+
+model FdpRecord {
+  id             Int     @id @default(autoincrement())
+  userId         Int
+  academicYearId Int
+  programme      String
+  duration       String
+  organizedBy    String
+  selfScore      Float   @default(0)
+  verifiedScore  Float   @default(0)
+  filename       String?
+  filepath       String?
+}
+
+model PaperPresented {
+  id                Int    @id @default(autoincrement())
+  userId            Int
+  academicYearId    Int
+  titleOfPaper      String
+  titleOfConference String
+  organizedBy       String
+  level             String
+  selfScore         Float  @default(0)
+  verifiedScore     Float  @default(0)
+  filename          String?
+  filepath          String?
+}
+
+model InvitedLecture {
+  id                Int    @id @default(autoincrement())
+  userId            Int
+  academicYearId    Int
+  titleOfLecture    String
+  titleOfConference String
+  organizedBy       String
+  level             String
+  selfScore         Float  @default(0)
+  verifiedScore     Float  @default(0)
+}
+
+model AwardRecord {
+  id                 Int    @id @default(autoincrement())
+  userId             Int
+  academicYearId     Int
+  awardName          String
+  fellowshipPostDoc  String
+  agency             String
+  level              String
+  disciplineSpecific String
+  degreeWon          String
+  selfScore          Float  @default(0)
+  verifiedScore      Float  @default(0)
+}

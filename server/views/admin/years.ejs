@@ -1,0 +1,251 @@
+<%- include('../layout_header') %>
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>Academic Year Management</h2>
+        <p class="text-muted">Create, close, or reopen academic years. Note that only one year should be marked as "Active" (current) at any time. Faculty can only edit records in the Active year.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addYearModal">
+            <i class="bi bi-calendar-plus me-1"></i>Create Academic Year
+        </button>
+    </div>
+</div>
+
+<% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<% if (success) { %>
+    <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">All Academic Years</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Academic Year</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (years.length === 0) { %>
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No academic years found. Create one above.</td>
+                                </tr>
+                            <% } else { %>
+                                <% years.forEach(year => { %>
+                                    <tr>
+                                        <td><%= year.id %></td>
+                                        <td><strong><%= year.label %></strong></td>
+                                        <td>
+                                            <% if (year.isActive) { %>
+                                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active (Open for Edits)</span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary"><i class="bi bi-lock-fill me-1"></i>Closed (Read-Only)</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="btn-group">
+                                            <% if (year.isActive) { %>
+                                                <button type="button" class="btn btn-sm btn-outline-warning"
+                                                    onclick="showConfirm({
+                                                        action: '/admin/academic-years/<%= year.id %>/toggle',
+                                                        hiddenFields: { isActive: 'false' },
+                                                        type: 'warning',
+                                                        icon: 'bi-pause-circle-fill',
+                                                        title: 'Close Academic Year',
+                                                        yearLabel: '<%= year.label %>',
+                                                        body: 'Faculty members will <strong>no longer be able to edit</strong> their records for the year <strong><%= year.label %></strong>. You can reopen it later if needed.',
+                                                        confirmText: 'Yes, Close Year',
+                                                        confirmClass: 'btn-warning'
+                                                    })">
+                                                    Close Year
+                                                </button>
+                                            <% } else { %>
+                                                <button type="button" class="btn btn-sm btn-outline-success"
+                                                    onclick="showConfirm({
+                                                        action: '/admin/academic-years/<%= year.id %>/toggle',
+                                                        hiddenFields: { isActive: 'true' },
+                                                        type: 'success',
+                                                        icon: 'bi-play-circle-fill',
+                                                        title: 'Reopen Academic Year',
+                                                        yearLabel: '<%= year.label %>',
+                                                        body: 'This will set <strong><%= year.label %></strong> as the active year. Only <strong>one year should be active</strong> at a time &mdash; other years will remain in their current state.',
+                                                        confirmText: 'Yes, Reopen Year',
+                                                        confirmClass: 'btn-success'
+                                                    })">
+                                                    Reopen Year
+                                                </button>
+                                            <% } %>
+                                                <button type="button" class="btn btn-sm btn-outline-danger ms-1"
+                                                    onclick="showConfirm({
+                                                        action: '/admin/academic-years/<%= year.id %>/delete',
+                                                        hiddenFields: {},
+                                                        type: 'danger',
+                                                        icon: 'bi-exclamation-triangle-fill',
+                                                        title: 'Delete Academic Year',
+                                                        yearLabel: '<%= year.label %>',
+                                                        body: 'This will <strong>permanently delete</strong> the academic year <strong><%= year.label %></strong> and <strong>all associated data</strong> including:<ul class=&quot;mt-2 mb-2&quot;><li>Teaching records</li><li>Appraisal scores</li><li>Publications &amp; research projects</li><li>FDP records, awards &amp; certificates</li><li>All faculty entries for this year</li></ul><span class=&quot;text-danger fw-bold&quot;>This action cannot be undone.</span>',
+                                                        confirmText: 'Delete Permanently',
+                                                        confirmClass: 'btn-danger'
+                                                    })">
+                                                    <i class="bi bi-trash me-1"></i>Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0" id="confirmModalHeader">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" id="confirmIconCircle" style="width: 48px; height: 48px; min-width: 48px;">
+                        <i class="bi fs-4" id="confirmIcon"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="confirmTitle"></h5>
+                        <small class="text-muted" id="confirmYearBadge"></small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-3" id="confirmBody"></div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                <form id="confirmForm" method="POST">
+                    <div id="confirmHiddenFields"></div>
+                    <button type="submit" class="btn px-4" id="confirmBtn"></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Year Modal -->
+<div class="modal fade" id="addYearModal" tabindex="-1" aria-labelledby="addYearModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addYearModalLabel">Create New Academic Year</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/admin/academic-years/add" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Academic Year Label</label>
+                        <input type="text" class="form-control" name="label" required placeholder="e.g. 2026-27" pattern="^\d{4}-\d{2}$" title="Format must be YYYY-YY (e.g. 2026-27)">
+                        <div class="form-text">Must follow the standard institute format, e.g., 2026-27 or 2027-28.</div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="isActive" value="true" id="makeActiveCheck" checked>
+                        <label class="form-check-label" for="makeActiveCheck">
+                            Set as current active year (will deactivate other years)
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Year</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    #confirmActionModal .modal-content {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    #confirmActionModal .modal-body ul {
+        padding-left: 1.25rem;
+    }
+    #confirmActionModal .modal-body ul li {
+        margin-bottom: 2px;
+        font-size: 0.92rem;
+    }
+    #confirmActionModal .modal-footer {
+        gap: 8px;
+    }
+    /* Type-specific colors */
+    .confirm-type-danger #confirmIconCircle { background: #fde8e8; }
+    .confirm-type-danger #confirmIcon { color: #dc3545; }
+    .confirm-type-warning #confirmIconCircle { background: #fff3cd; }
+    .confirm-type-warning #confirmIcon { color: #e67e22; }
+    .confirm-type-success #confirmIconCircle { background: #d1f2eb; }
+    .confirm-type-success #confirmIcon { color: #198754; }
+</style>
+
+<script>
+    let confirmModal;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        confirmModal = new bootstrap.Modal(document.getElementById('confirmActionModal'));
+    });
+
+    function showConfirm(opts) {
+        const modalEl = document.getElementById('confirmActionModal');
+        const content = modalEl.querySelector('.modal-content');
+
+        // Reset type classes
+        content.className = 'modal-content border-0 shadow confirm-type-' + opts.type;
+
+        // Icon
+        const iconEl = document.getElementById('confirmIcon');
+        iconEl.className = 'bi fs-4 ' + opts.icon;
+
+        // Title
+        document.getElementById('confirmTitle').textContent = opts.title;
+
+        // Year badge
+        document.getElementById('confirmYearBadge').textContent = 'Academic Year: ' + opts.yearLabel;
+
+        // Body
+        document.getElementById('confirmBody').innerHTML = opts.body;
+
+        // Form action
+        document.getElementById('confirmForm').action = opts.action;
+
+        // Hidden fields
+        const hiddenContainer = document.getElementById('confirmHiddenFields');
+        hiddenContainer.innerHTML = '';
+        if (opts.hiddenFields) {
+            for (const [key, value] of Object.entries(opts.hiddenFields)) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = key;
+                input.value = value;
+                hiddenContainer.appendChild(input);
+            }
+        }
+
+        // Confirm button
+        const btn = document.getElementById('confirmBtn');
+        btn.textContent = opts.confirmText;
+        btn.className = 'btn px-4 ' + opts.confirmClass;
+
+        confirmModal.show();
+    }
+</script>
+
+<%- include('../layout_footer') %>

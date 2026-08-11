@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Performa for Annual Self-Assessment of Faculty based on Performance Based Appraisal System</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            color: #000;
+            margin: 0;
+            padding: 30px;
+            font-size: 11pt;
+            line-height: 1.4;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 14pt;
+            margin: 0;
+            font-weight: bold;
+        }
+        
+        .header h2 {
+            font-size: 12pt;
+            margin: 10px 0 0 0;
+            font-weight: bold;
+        }
+        
+        .header h3 {
+            font-size: 12pt;
+            margin: 5px 0 0 0;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 12pt;
+        }
+
+        .sub-section-title {
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 11pt;
+            text-transform: uppercase;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 10pt;
+        }
+        
+        table, th, td {
+            border: 1px solid #000;
+        }
+        
+        th {
+            padding: 5px;
+            font-weight: bold;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        td {
+            padding: 5px;
+            vertical-align: top;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+        
+        .eval-criteria {
+            font-size: 9pt;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .eval-criteria ul {
+            margin-top: 2px;
+            padding-left: 20px;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .signature-section {
+            margin-top: 60px;
+            display: flex;
+            justify-content: space-between;
+            page-break-inside: avoid;
+        }
+
+        .sig-box {
+            text-align: center;
+            width: 30%;
+        }
+
+        .sig-line {
+            border-top: 1px solid #000;
+            margin-top: 50px;
+            padding-top: 5px;
+            font-size: 11pt;
+            font-weight: bold;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 10px;
+            left: 30px;
+            font-size: 9pt;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                margin: 15mm;
+            }
+            .footer {
+                position: fixed;
+                bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>K.J. Somaiya Institute of Technology (KJSIT), Sion</h1>
+        <h2>Performa for Annual Self-Assessment of Faculty based on Performance Based<br>Appraisal System</h2>
+        <h3>Year <%= yearLabel.replace('-', ' to 20') %></h3>
+    </div>
+
+    <!-- Part A: General Information -->
+    <div class="section-title">Part A : General Information</div>
+    
+    <table>
+        <tr>
+            <td style="width: 40%; font-weight: bold;">Name (In BLOCK letters)</td>
+            <td style="width: 60%;">: <%= profile ? profile.name : '-' %></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Department to which you belong</td>
+            <td>: <%= profile ? profile.department : '-' %></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Current designation and grade pay</td>
+            <td>: <%= profile ? profile.designation : '-' %> <span style="color: #555;">(Grade Pay: <%= profile && profile.gradePay ? profile.gradePay : '________' %>)</span></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Date of last promotion</td>
+            <td>: <%= profile && profile.dateOfLastPromotion ? profile.dateOfLastPromotion : '________' %></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Address for correspondence</td>
+            <td>: <%= profile && profile.address ? profile.address : '________________________________________' %></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Email address</td>
+            <td>: <%= faculty.email %></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Telephone No</td>
+            <td>: <%= profile ? profile.phone : '-' %></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Whether acquired any degrees or fresh<br>qualifications during the year</td>
+            <td>: <%= profile && profile.freshQualifications ? profile.freshQualifications : '________' %></td>
+        </tr>
+    </table>
+
+    <!-- Part B: Academic Performance Indicators -->
+    <div class="section-title" style="text-align: center;">Part B: Academic Performance Indicators</div>
+    
+    <div class="sub-section-title">CATEGORY I: TEACHING, LEARNING AND EVALUATION RELATED ACTIVITIES</div>
+    <div style="font-style: italic; font-size: 10pt; margin-bottom: 10px;">*proof to be submitted for all claims and to be verified by HOD's in presence of respective faculty</div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sr.<br>No:</th>
+                <th>Courses Taught<br>code and name<br>(for odd and even semester)</th>
+                <th style="width: 80px;">Class for<br>which<br>conducted</th>
+                <th style="width: 80px;">Target<br>Lectures/<br>Practical</th>
+                <th style="width: 80px;">Lectures/<br>Practical<br>Actually<br>conducted</th>
+                <th style="width: 80px;">% of<br>Classes<br>conducted</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% 
+            const oddSemesters = teachingRecords.filter(r => {
+                const s = String(r.semester).toUpperCase();
+                return s === 'I' || s === 'III' || s === 'V' || s === 'VII' || s.includes('ODD') || s.includes('1') || s.includes('3') || s.includes('5') || s.includes('7');
+            });
+            const evenSemesters = teachingRecords.filter(r => !oddSemesters.includes(r));
+            %>
+            
+            <tr><td colspan="6" style="font-weight: bold; background-color: #f2f2f2;">Odd Semester</td></tr>
+            <% if (oddSemesters.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% oddSemesters.forEach((r, index) => { %>
+                    <% let percent = r.targetLectures > 0 ? Math.round((r.lecturesConducted / r.targetLectures) * 100) : 0; %>
+                    <tr>
+                        <td class="text-center"><%= index + 1 %></td>
+                        <td><%= r.subjectName %></td>
+                        <td class="text-center"><%= r.class %></td>
+                        <td class="text-center"><%= r.targetLectures %></td>
+                        <td class="text-center"><%= r.lecturesConducted %></td>
+                        <td class="text-center"><%= percent %>%</td>
+                    </tr>
+                <% }) %>
+            <% } %>
+
+            <tr><td colspan="6" style="font-weight: bold; background-color: #f2f2f2;">Even Semester</td></tr>
+            <% if (evenSemesters.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% evenSemesters.forEach((r, index) => { %>
+                    <% let percent = r.targetLectures > 0 ? Math.round((r.lecturesConducted / r.targetLectures) * 100) : 0; %>
+                    <tr>
+                        <td class="text-center"><%= index + 1 %></td>
+                        <td><%= r.subjectName %></td>
+                        <td class="text-center"><%= r.class %></td>
+                        <td class="text-center"><%= r.targetLectures %></td>
+                        <td class="text-center"><%= r.lecturesConducted %></td>
+                        <td class="text-center"><%= percent %>%</td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+
+    <!-- Category I API Table -->
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sr.<br>No.</th>
+                <th>Nature of Activity*</th>
+                <th style="width: 80px;">MAX API<br>Score<br>allotted</th>
+                <th style="width: 80px;">Self-<br>appraisal<br>Score</th>
+                <th style="width: 80px;">Verified<br>API<br>Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-center">a.</td>
+                <td>
+                    Lectures, Seminars, tutorials, practical, contact hours undertaken taken as percentage of lectures allocated<br>
+                    <span style="font-size: 9pt;">
+                        Total lectures conducted &gt;90% score = 50<br>
+                        90%&gt; Lectures taken &ge; 80% =40<br>
+                        80%&gt; Lectures taken &ge; 70% =30<br>
+                        no score if number of lectures taken is less than 70%
+                    </span>
+                </td>
+                <td class="text-center">50</td>
+                <td class="text-center"><%= score ? score.cat1_a_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat1_a_verified : '' %></td>
+            </tr>
+            <tr>
+                <td class="text-center">b.</td>
+                <td>
+                    Lectures or lab in excess of UGC norms<br>
+                    <span style="font-size: 9pt;">(One point for each extra class)<br>This refers to lecture load allotted above 16/week for Asst Prof or above 14/week for Associate Prof and Professor.<br>Repeat classes for diploma students may be given 5 marks</span>
+                </td>
+                <td class="text-center">5</td>
+                <td class="text-center"><%= score ? score.cat1_b_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat1_b_verified : '' %></td>
+            </tr>
+            <tr>
+                <td class="text-center">c.</td>
+                <td>
+                    Remedial lectures or Revision Lectures actually conducted for weak students (one point for each extra class in other than mentioned in 1.a)
+                </td>
+                <td class="text-center">5</td>
+                <td class="text-center"><%= score ? score.cat1_c_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat1_c_verified : '' %></td>
+            </tr>
+            <tr>
+                <td class="text-center">d.</td>
+                <td>
+                    Learning material prepared for students: Provide short description of each work done in separate sheet<br>
+                    <span style="font-size: 9pt;">
+                        Evaluation Criteria:<br>
+                        1. Quality PPT made by self (5)<br>
+                        2. Animations/virtual labs/website (10)<br>
+                        3. Good quality video lectures available on public platforms (recorded online lectures not to be considered) (10)<br>
+                        4. Arranged guest lecture (2 points per lecture. The guest should be external faculty from reputed institute or industry)<br>
+                        5. Arranged subject related Industrial Visit (2 pts)<br>
+                        6. Use of ICT (max 2)<br>
+                        7. Innovative pedagogy (max 2)<br>
+                        8. Content beyond syllabus(max 2)
+                    </span>
+                </td>
+                <td class="text-center">40</td>
+                <td class="text-center"><%= score ? score.cat1_d_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat1_d_verified : '' %></td>
+            </tr>
+            <tr>
+                <td class="text-center">e.</td>
+                <td>
+                    Updating of subject content course improvement etc<br>
+                    <span style="font-size: 9pt;">
+                        1. Updated lecture notes (max 3)<br>
+                        2. Updated lab manual (max 3)<br>
+                        3. Question bank (2 marks)<br>
+                        4. Question Paper solution: 1. Term Test (1 each max 2) 2. Model University solution (5)<br>
+                        5. Assignment solution (1 each max 2)<br>
+                        6. Syllabus setting (5 marks each)<br>
+                        *quality of notes/solution to be considered
+                    </span>
+                </td>
+                <td class="text-center">25</td>
+                <td class="text-center"><%= score ? score.cat1_e_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat1_e_verified : '' %></td>
+            </tr>
+            <tr>
+                <td class="text-center">g.</td>
+                <td>
+                    Examination duties (invigilation; Question paper setting, evaluation/ assessment of answer scripts) as per allotment.<br>
+                    <span style="font-size: 9pt;">
+                        1. Invigilation (flying squad duties/Joint CC/any exam related duties) (max 5 points)<br>
+                        100% compliance: 5, 80% compliance 3, less than 80% no score.<br>
+                        2. Evaluation of answer script, preparation of result list on time as specified by Examination Section (max 10 points)<br>
+                        100% compliance: 5, less than 100% no score.<br>
+                        Question paper setting (5 each, max score 10)
+                    </span>
+                </td>
+                <td class="text-center">25</td>
+                <td class="text-center"><%= score ? score.cat1_g_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat1_g_verified : '' %></td>
+            </tr>
+            <tr style="font-weight: bold;">
+                <td colspan="2" class="text-center" style="text-align: right; padding-right: 20px;">Total of (I)</td>
+                <td class="text-center">150</td>
+                <td class="text-center"><%= score ? score.cat1_total_self : '' %></td>
+                <td class="text-center"><%= score ? score.cat1_total_verified : '' %></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <!-- Category II -->
+    <div class="sub-section-title">Category II- CO-CURRICULAR, EXTENSION AND PROFESSION RELATED ACTIVITIES</div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sr. No.</th>
+                <th>Nature of Activity</th>
+                <th style="width: 80px;">Max API<br>Score<br>allotted</th>
+                <th style="width: 80px;">Self<br>appraisal<br>Score</th>
+                <th style="width: 80px;">Verified<br>API<br>Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-center" style="font-weight: bold;">1.</td>
+                <td>
+                    <strong>Contribution to Corporate life and management of Institution</strong><br>
+                    List yearly or semester-wise responsibilities
+                </td>
+                <td class="text-center">35</td>
+                <td class="text-center"><%= score ? score.cat2_1_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat2_1_verified : '' %></td>
+            </tr>
+            <tr>
+                <td colspan="5">
+                    <div class="eval-criteria" style="margin-top: 5px;">
+                        <strong>Evaluation Criteria:</strong><br>
+                        a) contribution to corporate life in colleges and Universities through meetings/popular lectures / subject related events /articles in college magazines and University volumes ---- 3 pts each<br>
+                        Institutional governance responsibilities like Vice-Principal, Deans, HOD, Director, IQAC Coordinator/T&P officer, Exam cell in charge, Admission cell in charge maximum of 25 points (or any other equivalent responsibility)<br>
+                        e) Organised conference/workshop/seminar/FDP/STTP etc. (max two events to be considered)<br>
+                        1. Conference - 15points<br>
+                        2. Workshop FDP/STTP/certification programs<br>
+                        &nbsp;&nbsp;&nbsp;1. one week or more 10 points<br>
+                        &nbsp;&nbsp;&nbsp;2. Less than a week but greater than two days 5 points<br>
+                        &nbsp;&nbsp;&nbsp;3. One- two days – 3 points<br>
+                        4. Committee member of ICAST- ( --------------------)<br>
+                        5. seminars (1 points)<br>
+                        3. Delivering Lecture/conducting workshop (not paper presentation)<br>
+                        1. At college level for faculty (3 pts)<br>
+                        2. during STTP (10 pts)<br>
+                        3. International (15 pts)<br>
+                        Establishing labs with help of industry/industry/another organisation<br>
+                        max 5 per individual if a group is involved 10 if only 1 person is involved)
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr. No.</th>
+                <th>Nature of Activity</th>
+                <th style="width: 80px;">Max API<br>Score<br>allotted</th>
+                <th style="width: 80px;">Self<br>appraisal<br>Score</th>
+                <th style="width: 80px;">Verified<br>API<br>Score</th>
+            </tr>
+            <tr>
+                <td class="text-center" style="font-weight: bold;">2.</td>
+                <td>
+                    <strong>Extension, Co-curricular and field based activities</strong><br>
+                    a) Field studies /Educational Tour (other than subject related in 1.d)<br>
+                    b) Placement activity (for coordinators 15 marks)<br>
+                    c) Community Service, Social Orientation other (10 marks)<br>
+                    d) IQAC members/DQC/PAC (10 marks)<br>
+                    e) IIC members (10 marks)<br>
+                    f) Alumni committee members (10 marks)<br>
+                    g) Admission cell members (15 marks)<br>
+                    h) ATF Coordinators Member& dept supports (5)<br>
+                    i) NSS/NCC/NSO/other (15 marks)<br>
+                    j) Exam coordinator (10)<br>
+                    k) Time Table coordinator (10)<br>
+                    l) Project Coordinators (5)<br>
+                    m) Class teacher (10 marks for 1 semester)<br>
+                    n) Proctor coordinator /NPTEL coordinator (max 3 marks)<br>
+                    o) Project Competition Coordinators (5)<br>
+                    p) IIIC Coordinators, IV Coordinators(5)<br>
+                    q) Any other coordinators (marks based on activeness max 5 provided ithe same is not repeated elsewhere)<br><br>
+                    <em>All members have to take sign of coordinators of respective committee to validate description of job done. Marks allotted is based on involvement in work</em>
+                </td>
+                <td class="text-center">25</td>
+                <td class="text-center"><%= score ? score.cat2_2_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat2_2_verified : '' %></td>
+            </tr>
+            <tr>
+                <td class="text-center" style="font-weight: bold;">3.</td>
+                <td>
+                    <strong>Students and Staff Related Socio Cultural and Sports Programs (intra/interdepartmental and intercollegiate)</strong><br>
+                    1. In charge for Score/Oscillations/Surge/Intech etc<br>
+                    2. Coordinators of different events based on complexity-(as recommended by in-charge)
+                </td>
+                <td class="text-center">20</td>
+                <td class="text-center"><%= score ? score.cat2_3_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat2_3_verified : '' %></td>
+            </tr>
+            <tr>
+                <td class="text-center" style="font-weight: bold;">4.</td>
+                <td>
+                    <strong>Professional Development Activities</strong><br>
+                    coordinator of student chapters IEEE/IETE/IET/CSI/ISTE etc (5 points)2<br>
+                    • Media participation in profession related talks/debates etc (5 points.)<br>
+                    • Membership in profession related committees at state and national level (max 3)<br>
+                    • Participation in subject associations, conferences, seminars without paper presentation (1 marks each subject to max 3)<br>
+                    • Participation in short term training courses less than one-week duration<br>
+                    &nbsp;&nbsp;&nbsp;1. IIT /NIT/Govt college/ TEQIP (10 each for external 8 for local)<br>
+                    &nbsp;&nbsp;&nbsp;2. Industry related (max 10 for outside Mumbai 5 in Mumbai)<br>
+                    &nbsp;&nbsp;&nbsp;3. not belonging to above (5 for external 4 for local)<br>
+                    • Boards of Studies, editorial committees of journals – (5pts)
+                </td>
+                <td class="text-center">20</td>
+                <td class="text-center"><%= score ? score.cat2_4_self : '' %></td>
+                <td class="text-center fw-bold"><%= score ? score.cat2_4_verified : '' %></td>
+            </tr>
+            <tr style="font-weight: bold;">
+                <td colspan="2" class="text-center" style="text-align: right; padding-right: 20px;">Total Category II</td>
+                <td class="text-center">100</td>
+                <td class="text-center"><%= score ? score.cat2_total_self : '' %></td>
+                <td class="text-center"><%= score ? score.cat2_total_verified : '' %></td>
+            </tr>
+        </tbody>
+    </table>
+    <div style="font-size: 10pt; font-style: italic;">*list may be attached for above activities</div>
+
+    <% if (workRecords && workRecords.length > 0) { %>
+    <table style="margin-top: 15px;">
+        <thead>
+            <tr>
+                <th colspan="4" style="text-align: left;">Detailed Administrative / Extension Duties (Work Records)</th>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr.No</th>
+                <th>Title / Duty</th>
+                <th style="width: 120px;">Category</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% workRecords.forEach((w, idx) => { %>
+                <tr>
+                    <td class="text-center"><%= idx + 1 %></td>
+                    <td style="font-weight: bold;"><%= w.title %></td>
+                    <td><%= w.category %></td>
+                    <td><%= w.description %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <% } %>
+
+    <% if (activities && activities.length > 0) { %>
+    <table style="margin-top: 15px;">
+        <thead>
+            <tr>
+                <th colspan="5" style="text-align: left;">Detailed Category II Activities (Part C)</th>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr.No</th>
+                <th style="width: 100px;">Category Type</th>
+                <th>Activity Name / Description</th>
+                <th style="width: 120px;">Avg. Hours/Week</th>
+                <th style="width: 80px;">Self Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% activities.forEach((act, idx) => { %>
+                <tr>
+                    <td class="text-center"><%= idx + 1 %></td>
+                    <td class="text-center">Category <%= act.categoryType %></td>
+                    <td><%= act.activityName %></td>
+                    <td class="text-center"><%= act.avgHoursPerWeek %></td>
+                    <td class="text-center"><%= act.selfScore %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <% } %>
+
+    <div class="page-break"></div>
+    
+    <!-- Category III -->
+    <div class="sub-section-title">Category III (Assessment must be based on evidence produced by the teacher)</div>
+    
+    <!-- III(a) Research Publication -->
+    <table style="margin-top: 10px;">
+        <thead>
+            <tr>
+                <th style="width: 60px; font-weight: bold; text-align: left;" colspan="2">III (a)</th>
+                <th style="font-weight: bold; font-size: 11pt;" colspan="1">Research Publication (Journals)</th>
+                <th colspan="2" style="font-weight: normal; font-size: 9pt; text-align: left;">Max API Score allotted: No maximum score. A percentage of three years score is considered for promotion as per UGC notification Feb 2018</th>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr.No</th>
+                <th>Title with Journal name , Volume no<br>page No ISS/ISBN No</th>
+                <th style="width: 180px;">Index (indicate serial numbers<br>against applicable)</th>
+                <th style="width: 60px;">Self-<br>appraisal<br>Score</th>
+                <th style="width: 60px;">Verified<br>API Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="vertical-align: top;">
+                    <% publications.forEach((p, idx) => { %>
+                        <div style="margin-bottom: 10px;"><%= idx + 1 %></div>
+                    <% }) %>
+                </td>
+                <td style="vertical-align: top;">
+                    <% publications.forEach((p, idx) => { %>
+                        <div style="margin-bottom: 10px;"><strong><%= p.title %></strong><br><%= p.journalName || p.journal || '-' %><br><small>Vol: <%= p.volumeNo || '-' %>, Page: <%= p.pageNo || '-' %>, ISSN/ISBN: <%= p.issnIsbnNo || '-' %></small></div>
+                    <% }) %>
+                </td>
+                <td style="padding: 0; vertical-align: top;">
+                    <table style="width: 100%; border: none; margin: 0;">
+                        <tr><td style="border-top: none; border-left: none; border-right: 1px solid #000; font-weight: bold; width: 60%;">SCI</td><td style="border-top: none; border-right: none; border-left: none;"></td></tr>
+                        <tr><td style="border-left: none; border-right: 1px solid #000; font-weight: bold;">WOS</td><td style="border-right: none; border-left: none;"></td></tr>
+                        <tr><td style="border-left: none; border-right: 1px solid #000; font-weight: bold;">ESCI</td><td style="border-right: none; border-left: none;"></td></tr>
+                        <tr><td style="border-left: none; border-right: 1px solid #000; font-weight: bold;">SCOPUS</td><td style="border-right: none; border-left: none;"></td></tr>
+                        <tr><td style="border-left: none; border-right: 1px solid #000; font-weight: bold;">UGC CARE</td><td style="border-right: none; border-left: none;"></td></tr>
+                        <tr><td style="border-left: none; border-right: 1px solid #000; font-weight: bold;">Having<br>ISBN/ISSN</td><td style="border-right: none; border-left: none;"></td></tr>
+                        <tr><td style="border-left: none; border-right: 1px solid #000; font-weight: bold;">Proceedings</td><td style="border-right: none; border-left: none;"></td></tr>
+                        <tr><td style="border-bottom: none; border-left: none; border-right: 1px solid #000; font-weight: bold;">guide<br>/mentor<br>(mention<br>serial<br>number of<br>paper )</td><td style="border-bottom: none; border-right: none; border-left: none;"></td></tr>
+                    </table>
+                </td>
+                <td class="text-center" style="vertical-align: middle;"><%= score ? score.cat3_total_self : '' %></td>
+                <td class="text-center" style="vertical-align: middle;"></td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="eval-criteria" style="margin-top: 5px;">
+        <strong>Evaluation Criteria:</strong><br>
+        1. Refereed Journals: SCI –- 40 / publication; ESCI –- 30 / publication; SCOPUS–- 20 / publication; UGC CARE –- 15/ publication<br>
+        2. Non-refereed but recognized and reputable journals and periodicals, having ISBN/ISSN numbers –-- 10 / publication<br>
+        3. Conference proceedings as full papers, etc. (Abstracts not to be included) –- 10/publication<br>
+        4. Guide or mentor of the faculty gets 40% of the total points
+    </div>
+
+    <!-- III(b) Articles/ Chapters -->
+    <table style="margin-top: 20px;">
+        <thead>
+            <tr>
+                <th style="width: 60px; font-weight: bold; text-align: left;" colspan="1">III (b)</th>
+                <th style="font-weight: bold; font-size: 11pt;" colspan="3">Articles/ Chapters published in books</th>
+                <th colspan="4" style="font-weight: normal; font-size: 9pt; text-align: right;">MaxAPI Score allotted</th>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr.No</th>
+                <th>Title with page<br>No:</th>
+                <th>Book Title,<br>editor and<br>publisher</th>
+                <th style="width: 80px;">ISS/ISBN<br>No</th>
+                <th style="width: 80px;">Whether<br>Peer<br>Reviewed?</th>
+                <th style="width: 100px;">No of<br>Co-<br>authors.<br>Specify if<br>main<br>author.</th>
+                <th style="width: 60px;">Self-<br>appraisal<br>Score</th>
+                <th style="width: 60px;">Verified<br>API Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (bookChapters.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td class="text-center">Yes/No</td><td>No:<br>Main : y/n</td><td></td><td></td></tr>
+            <% } else { %>
+                <% bookChapters.forEach((b, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= b.title || '-' %></td>
+                        <td><%= b.bookTitle %><br>Publisher: <%= b.editorPublisher %></td>
+                        <td class="text-center"><%= b.issnIsbnNo || '-' %></td>
+                        <td class="text-center"><%= b.peerReviewed || 'No' %></td>
+                        <td class="text-center">No: <%= b.noOfCoauthors %><br>Main: <%= b.isMainAuthor === 'Yes' ? 'y' : 'n' %></td>
+                        <td class="text-center"><%= b.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+            <tr>
+                <td colspan="8">
+                    <div class="eval-criteria" style="margin-top: 5px; margin-bottom: 0;">
+                        <strong>Evaluation Criteria:</strong><br>
+                        1. Text or Reference Books Published by International Publishers with an established peer review system---<br>
+                        -50 /sole author; 10 /chapter in an edited book<br>
+                        2. Subjects Books by National level publishers/State and Central Govt. Publications with ISBN/ISSN<br>
+                        numbers --25 /sole author, and 5/ chapter in edited books
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <!-- III(C) RESEARCH PROJECTS -->
+    <table style="margin-top: 20px;">
+        <thead>
+            <tr>
+                <th style="width: 40px;"></th>
+                <th colspan="6" style="text-align: left; font-size: 11pt;">RESEARCH PROJECTS</th>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr. No</th>
+                <th>Title</th>
+                <th>Agency</th>
+                <th style="width: 80px;">Period</th>
+                <th style="width: 80px;">Grant/Amount<br>Mobilized<br>(in Lakhs)</th>
+                <th style="width: 60px;">Self-<br>appraisal<br>Score</th>
+                <th style="width: 60px;">Verified<br>API<br>Score</th>
+            </tr>
+            <tr>
+                <th colspan="7" style="text-align: center;">Ongoing Projects</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% const ongoingProjects = researchProjects.filter(p => !p.completed); %>
+            <% if (ongoingProjects.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% ongoingProjects.forEach((p, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= p.title %></td>
+                        <td><%= p.agency %></td>
+                        <td class="text-center"><%= p.period || '-' %></td>
+                        <td class="text-center"><%= p.grantAmount %></td>
+                        <td class="text-center"><%= p.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+            <tr>
+                <th colspan="7" style="text-align: center;">Completed Projects</th>
+            </tr>
+            <% const completedProjects = researchProjects.filter(p => p.completed); %>
+            <% if (completedProjects.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% completedProjects.forEach((p, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= p.title %></td>
+                        <td><%= p.agency %></td>
+                        <td class="text-center"><%= p.period || '-' %></td>
+                        <td class="text-center"><%= p.grantAmount %></td>
+                        <td class="text-center"><%= p.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+
+    <!-- Need Based / Outcomes -->
+    <table style="margin-top: 20px;">
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sr. No</th>
+                <th>Title</th>
+                <th>Agency</th>
+                <th style="width: 60px;">Period</th>
+                <th style="width: 60px;">Grant/Amount<br>Mobilized<br>(in Lakhs)</th>
+                <th style="width: 100px;">Outcome<br>Patent/ Policy<br>Document</th>
+                <th style="width: 60px;">Self-<br>appraisal<br>Score</th>
+                <th style="width: 60px;">Verified<br>API<br>Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% const patents = awardRecords.filter(a => a.awardName.toLowerCase().includes('patent') || a.awardName.toLowerCase().includes('policy')); %>
+            <% if (patents.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% patents.forEach((p, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= p.awardName %></td>
+                        <td><%= p.agency %></td>
+                        <td></td>
+                        <td></td>
+                        <td><%= p.awardName %></td>
+                        <td class="text-center"><%= p.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+            <tr>
+                <td colspan="8" style="font-weight: bold;">Description (optional- may attach page )</td>
+            </tr>
+            <tr>
+                <td colspan="8" style="font-weight: bold;">Need Based Projects of the Institute completed without Sponsorship and approved by Institute authorities</td>
+            </tr>
+            <tr style="font-weight: bold; text-align: center;">
+                <td>Sr. No</td>
+                <td>Title</td>
+                <td>Agency</td>
+                <td>Period</td>
+                <td>Grant/Amount<br>Mobilized</td>
+                <td></td>
+                <td>Self-appraisal<br>Score</td>
+                <td>Verified API<br>Score</td>
+            </tr>
+            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr>
+                <td colspan="8">
+                    <div class="eval-criteria" style="margin-top: 5px; margin-bottom: 0;">
+                        <strong>Evaluation Criteria:</strong><br>
+                        a) Major Projects amount mobilized with grants above 20.0 lakhs 30points<br>
+                        a) Major Projects amount mobilized with grants above 5.0 lakhs 20points<br>
+                        b) Major Projects Amount mobilized with minimum of Rs. 3.00 lakhs up toRs. 5.00 lakhs 15points<br>
+                        c) Minor Projects (Amount mobilized with grants above Rs. 25,000 up to Rs. 3 lakh 10 points<br>
+                        d) Consultancy Projects amount mobilized with grants above 2.0 lakhs 10points<br>
+                        e) Consultancy Projects completed-Major above 5 lakhs (Acceptance from funding agency) 20points<br>
+                        f) Consultancy Projects completed- Minor below 3 lakhs (Acceptance from funding agency) 20points<br>
+                        g) Projects Outcome /Outputs in the form of Patent/Technology transfer/ Product/Process 30 points at National and 50 at international level<br>
+                        h) Need based projects of the college 10 point
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <!-- III(D) RESEARCH GUIDANCE -->
+    <table style="margin-top: 20px;">
+        <thead>
+            <tr>
+                <th style="width: 40px; font-weight: bold;" colspan="1">III<br>(D)</th>
+                <th colspan="5" style="text-align: left; font-size: 11pt;">RESEARCH GUIDANCE ( For ME and PhD guides only)</th>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr.No</th>
+                <th>No: Enrolled</th>
+                <th style="width: 100px;">Thesis<br>Submitted</th>
+                <th style="width: 100px;">Degree Awarded</th>
+                <th style="width: 80px;">Self-appraisal Score</th>
+                <th style="width: 80px;">Verified API Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% const mphil = researchGuidance.find(g => g.degreeType !== 'PHD'); %>
+            <% const phd = researchGuidance.find(g => g.degreeType === 'PHD'); %>
+            <tr>
+                <td class="text-center"></td>
+                <td>M.Phil. /ME<br>equivalent</td>
+                <td class="text-center"><%= mphil ? mphil.thesisSubmitted : '' %></td>
+                <td class="text-center"><%= mphil ? mphil.degreeAwarded : '' %></td>
+                <td class="text-center"><%= mphil ? mphil.selfScore : '' %></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td class="text-center"></td>
+                <td>Ph.D. or<br>equivalent</td>
+                <td class="text-center"><%= phd ? phd.thesisSubmitted : '' %></td>
+                <td class="text-center"><%= phd ? phd.degreeAwarded : '' %></td>
+                <td class="text-center"><%= phd ? phd.selfScore : '' %></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="6">
+                    <div class="eval-criteria" style="margin-top: 5px; margin-bottom: 0;">
+                        <strong>Evaluation Criteria</strong><br>
+                        M. Phil /ME &nbsp;&nbsp;&nbsp;&nbsp;Degree awarded &nbsp;&nbsp;&nbsp;–-5 /each candidate<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Thesis submitted &nbsp;&nbsp;&nbsp;–-2 /each candidate<br><br>
+                        PhD &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Degree awarded &nbsp;&nbsp;&nbsp;–-10 /each candidate<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Thesis submitted &nbsp;&nbsp;&nbsp;–-7 /each candidate
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- III(E)-(i) TRAINING COURSES -->
+    <table style="margin-top: -15px;"> <!-- connect to above table if we follow screenshot where it looks attached, but let's keep separate borders -->
+        <thead>
+            <tr>
+                <th style="width: 40px; font-weight: bold;" colspan="1">III<br>(E)-(i)</th>
+                <th colspan="5" style="text-align: left; font-size: 11pt;">TRAINING COURSES AND Faculty Development Programs (not less than one week) max<br>30pts</th>
+            </tr>
+            <tr>
+                <th style="width: 40px;">Sr. No</th>
+                <th>Programme</th>
+                <th style="width: 100px;">Duration</th>
+                <th>Organized By</th>
+                <th style="width: 80px;">Self-<br>appraisal<br>Score</th>
+                <th style="width: 80px;">Verified<br>API Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (fdpRecords.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% fdpRecords.forEach((f, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= f.programme %></td>
+                        <td class="text-center"><%= f.duration %></td>
+                        <td><%= f.organizedBy %></td>
+                        <td class="text-center"><%= f.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+            <tr>
+                <td colspan="6">
+                    <div class="eval-criteria" style="margin-top: 5px; margin-bottom: 0;">
+                        <strong>Evaluation Criteria:</strong><br>
+                        a. courses (not less than three Weeks)/Workshops of not less than one week ----- 20 /each event<br>
+                        b. International conference/Seminar / Symposia ----- 20 / each event<br>
+                        c. National conference/Seminar / Symposia------- 10 / each event<br>
+                        d. State level / university / college level conference/Seminar / Symposia ------ 5 / each event<br>
+                        e. Online courses of a four weeks duration or more----20pts (proof of successful completion to be submitted)
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <div style="font-size: 10pt; margin-bottom: 5px; margin-top: 15px;"><strong>III (E)-(ii) PAPERS PRESENTED IN CONFERENCES, SEMINARS,WORKSHOPS</strong></div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sr. No</th>
+                <th>Title of Paper Presented</th>
+                <th>Title of conference /seminar</th>
+                <th>Organised By</th>
+                <th style="width: 60px;">Level*</th>
+                <th style="width: 80px;">Self appraisal Score</th>
+                <th style="width: 80px;">Verified API Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (papersPresented.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% papersPresented.forEach((p, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= p.titleOfPaper %></td>
+                        <td><%= p.titleOfConference %></td>
+                        <td><%= p.organizedBy %></td>
+                        <td class="text-center"><%= p.level %></td>
+                        <td class="text-center"><%= p.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+    <div class="eval-criteria">
+        *Level – write I for International, N for National, S for state, R for regional, C for college or University<br>
+        <strong>Evaluation Criteria:</strong> Participation and Presentation of research papers (oral/poster) in<br>
+        a) International / Foreign conference etc.,---10/ each<br>
+        b) National –-7.5 / each<br>
+        c) Regional/State level –-5/ each<br>
+        d) Local – University/College level ------------ 3/each<br>
+        one publication is considered only under a single category
+    </div>
+
+    <div style="font-size: 10pt; margin-bottom: 5px; margin-top: 15px;"><strong>III (E)-(iii) Invited Lectures and Chairmanships at conference or seminar</strong></div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sr. No</th>
+                <th>Title of Lecture or Academic Session</th>
+                <th>Title of conference /seminar</th>
+                <th>Organised By</th>
+                <th style="width: 60px;">Level*</th>
+                <th style="width: 80px;">Self appraisal Score</th>
+                <th style="width: 80px;">Verified API Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (invitedLectures.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% invitedLectures.forEach((l, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= l.titleOfLecture %></td>
+                        <td><%= l.titleOfConference %></td>
+                        <td><%= l.organizedBy %></td>
+                        <td class="text-center"><%= l.level %></td>
+                        <td class="text-center"><%= l.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+    <div class="eval-criteria">
+        a) International / Foreign conference etc.,---10/ each<br>
+        b) National –-7.5 / each<br>
+        c) Regional/State level/local –-5/ each
+    </div>
+
+    <div style="font-size: 10pt; margin-bottom: 5px; margin-top: 15px;"><strong>III(F) Awards / Honours / Recognitions / Fellowship titles / Post-doctoral Research degrees like D.Sc., D.Litt., LLD etc.,</strong></div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sr. No</th>
+                <th>Awards</th>
+                <th>Fellowship/ Post Doc Degree won</th>
+                <th>Agency/Institute Involved</th>
+                <th style="width: 80px;">International/national/Local</th>
+                <th style="width: 80px;">Discipline Specific</th>
+                <th style="width: 60px;">Self appraisal Score</th>
+                <th style="width: 60px;">Verified API Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (awardRecords.length === 0) { %>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <% } else { %>
+                <% awardRecords.forEach((a, idx) => { %>
+                    <tr>
+                        <td class="text-center"><%= idx + 1 %></td>
+                        <td><%= a.awardName %></td>
+                        <td><%= a.fellowshipPostDoc || a.degreeWon || '-' %></td>
+                        <td><%= a.agency %></td>
+                        <td class="text-center"><%= a.level %></td>
+                        <td class="text-center"><%= a.disciplineSpecific || '-' %></td>
+                        <td class="text-center"><%= a.selfScore %></td>
+                        <td class="text-center fw-bold"></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+
+    <table style="margin-top: 10px; font-weight: bold; border: 2px solid #000;">
+        <tr>
+            <td class="text-center" style="width: 80%; text-align: right; padding-right: 20px;">Total of - III (a+b+c+d+e+f)</td>
+            <td class="text-center" style="width: 10%;"><%= score ? score.cat3_total_self : '' %></td>
+            <td class="text-center" style="width: 10%;"><%= score ? score.cat3_total_verified : '' %></td>
+        </tr>
+        <tr>
+            <td class="text-center" style="text-align: right; padding-right: 20px; font-size: 12pt;">Grand Total of Category ( I + II + III )</td>
+            <td class="text-center" style="font-size: 12pt;"><%= score ? score.grand_total_self : '' %></td>
+            <td class="text-center" style="font-size: 12pt;"><%= score ? score.grand_total_verified : '' %></td>
+        </tr>
+    </table>
+    <div style="font-size: 9pt; font-style: italic;">*If a paper presented in Conference/Seminar is published in the form of Proceedings, the points would accrue for the publication (III(a) and not under presentation (III(e)(ii)).</div>
+
+    <div class="signature-section" style="margin-top: 30px;">
+        <div class="sig-box">
+            <div style="height: 30px;"></div>
+            <div class="sig-line" style="margin-top: 20px; border-top: 1px dotted #000;">Signature of the faculty with<br>Designation, Place & date</div>
+        </div>
+        <div class="sig-box">
+            <div style="height: 30px;"></div>
+            <div class="sig-line" style="margin-top: 20px; border-top: 1px dotted #000;">Signature of HOD</div>
+        </div>
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- PART B -->
+    <div style="text-align: center; margin-bottom: 10px;">
+        <span style="font-weight: bold; font-size: 16pt; font-style: italic; text-decoration: underline;">PART 'B'</span>
+    </div>
+    
+    <div style="font-size: 10pt; text-align: justify; margin-bottom: 15px;">
+        (Adverse remarks as well as remarks of appreciation of any outstanding work shall be brought to the notice of the person concerned by the Principal or Head of the Department with a view to make improvement in the work, by the person concerned.)
+    </div>
+
+    <div style="font-weight: bold; font-size: 11pt; margin-bottom: 10px;">
+        a. (a) Assessment by the Head of the Department of the work done under each head of activity :
+    </div>
+    <div style="font-size: 11pt; font-style: italic; margin-bottom: 15px;">
+        Assessment of Teaching, Extension and Research activities should be based on Verified API Score under respective category as mentioned in Part "A" and shall be made in the following manner.
+    </div>
+
+    <table>
+        <tr>
+            <th colspan="2">Teaching [Category I of Part 'A']</th>
+            <th colspan="2">Extension [Category II of Part 'A']</th>
+        </tr>
+        <tr style="font-weight: bold; font-style: italic; text-align: center;">
+            <td style="width: 25%;">Grade</td>
+            <td style="width: 25%;">Verified API Score</td>
+            <td style="width: 25%;">Grade</td>
+            <td style="width: 25%;">Verified API Score</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold; font-style: italic;">Outstanding</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">120-150</td>
+            <td style="font-weight: bold; font-style: italic;">Outstanding</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">80-100</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold; font-style: italic;">Very Good</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">100-119</td>
+            <td style="font-weight: bold; font-style: italic;">Very Good</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">60-79</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold; font-style: italic;">Positively Good</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">80-99</td>
+            <td style="font-weight: bold; font-style: italic;">Positively Good</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">50-59</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold; font-style: italic;">Good</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">70-79</td>
+            <td style="font-weight: bold; font-style: italic;">Good</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">40-49</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold; font-style: italic;">Average</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">60-69</td>
+            <td style="font-weight: bold; font-style: italic;">Average</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">30-39</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold; font-style: italic;">Below Average</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">&lt;60</td>
+            <td style="font-weight: bold; font-style: italic;">Below Average</td>
+            <td class="text-center" style="font-weight: bold; font-style: italic;">0 - 30</td>
+        </tr>
+    </table>
+
+    <table style="width: 50%;">
+        <tr>
+            <th class="text-center">Research [Category II of Part 'A']</th>
+        </tr>
+        <tr>
+            <td style="padding: 15px; font-weight: bold; font-style: italic; height: 80px;">
+                Expected minimum score of 20. Form among Conference paper /needbased project /FDP
+            </td>
+        </tr>
+    </table>
+
+    <table style="margin-top: 20px;">
+        <tr style="font-weight: bold; text-align: center;">
+            <td style="width: 16%;"></td>
+            <td style="width: 14%;">Outstanding<br>(A+)</td>
+            <td style="width: 14%;">Very<br>Good<br>(A)</td>
+            <td style="width: 14%;">Positively<br>Good<br>(B+)</td>
+            <td style="width: 14%;">Good<br>(B)</td>
+            <td style="width: 14%;">Average<br>(B-)</td>
+            <td style="width: 14%;">Below Average<br>(c)</td>
+        </tr>
+        <tr>
+            <td>Teaching</td>
+            <td class="text-center"><%= score && score.gradeTeaching === 'Outstanding' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeTeaching === 'Very Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeTeaching === 'Positively Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeTeaching === 'Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeTeaching === 'Average' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeTeaching === 'Below Average' ? '✓' : '' %></td>
+        </tr>
+        <tr>
+            <td>Extension</td>
+            <td class="text-center"><%= score && score.gradeExtension === 'Outstanding' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeExtension === 'Very Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeExtension === 'Positively Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeExtension === 'Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeExtension === 'Average' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeExtension === 'Below Average' ? '✓' : '' %></td>
+        </tr>
+        <tr>
+            <td>Research</td>
+            <td class="text-center"><%= score && score.gradeResearch === 'Outstanding' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeResearch === 'Very Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeResearch === 'Positively Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeResearch === 'Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeResearch === 'Average' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeResearch === 'Below Average' ? '✓' : '' %></td>
+        </tr>
+        <tr>
+            <td>Administration</td>
+            <td class="text-center"><%= score && score.gradeAdministration === 'Outstanding' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeAdministration === 'Very Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeAdministration === 'Positively Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeAdministration === 'Good' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeAdministration === 'Average' ? '✓' : '' %></td>
+            <td class="text-center"><%= score && score.gradeAdministration === 'Below Average' ? '✓' : '' %></td>
+        </tr>
+    </table>
+
+    <div style="font-weight: bold; margin-top: 15px; margin-bottom: 10px;">
+        (b) Grading : [General Assessment on the basis of the assessment made in Clause 2(a) above]<br>
+        (A+) Outstanding, (A) Very Good, (B+) Positively Good, (B) Good, (B-) Average, (C) Below Average
+    </div>
+    
+    <div style="margin-left: 20px; font-weight: bold; font-size: 12pt; margin-bottom: 20px;">
+        OVERALL GRADE: <%= score ? score.overallGrading : '' %>
+    </div>
+
+    <div style="font-weight: bold; margin-bottom: 5px;">
+        (c) Justification of assessment of work as outstanding/below average :
+    </div>
+    <div style="border: 1px solid #ccc; padding: 10px; min-height: 80px; margin-bottom: 20px; font-style: italic;">
+        <%= score ? score.justification : '' %>
+    </div>
+
+    <div style="font-weight: bold; margin-bottom: 5px;">
+        3. Comments of the Head of the Department on (1) (b) (and) (c) :
+    </div>
+    <div style="border: 1px solid #ccc; padding: 10px; min-height: 80px; margin-bottom: 20px;"></div>
+
+    <div style="font-weight: bold; margin-bottom: 5px; margin-left: 20px;">
+        a. Remarks and suggestions:
+    </div>
+    <div style="border: 1px solid #ccc; padding: 10px; min-height: 80px; margin-bottom: 40px; font-style: italic; margin-left: 20px;">
+        <%= score ? score.hodRemarksSuggestions : '' %>
+    </div>
+
+    <div style="text-align: right; padding-right: 50px; font-weight: bold; margin-bottom: 40px;">
+        Signature<br>
+        (Head of the Department)
+    </div>
+
+    <div style="font-weight: bold; margin-bottom: 10px;">
+        Remarks of the Principal (Adverse remarks as well as remarks of appreciation)
+    </div>
+    <div style="border: 1px solid #ccc; padding: 10px; min-height: 100px; margin-bottom: 40px; font-style: italic;">
+        <%= score ? score.principalRemarks : '' %>
+    </div>
+
+    <div style="text-align: right; padding-right: 50px; font-weight: bold; margin-bottom: 40px;">
+        Principal
+    </div>
+    
+    <div class="footer">IQAC/KJSIEIT</div>
+
+</body>
+</html>

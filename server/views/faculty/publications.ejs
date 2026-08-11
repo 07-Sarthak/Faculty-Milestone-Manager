@@ -1,0 +1,160 @@
+<%- include('../layout_header') %>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Publications Records</h2>
+                <p class="text-muted mb-0">Academic Year: <span class="badge bg-primary"><%= activeYear.label %></span> 
+                    <% if (!activeYear.isActive) { %><span class="badge bg-danger">Read-Only</span><% } %>
+                </p>
+            </div>
+            <a href="/faculty/dashboard" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+        </div>
+
+        <% if (activeYear.isActive) { %>
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-white">
+                <h5 class="mb-0" id="formTitle">Add Publication</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/faculty/publications" method="POST" id="pubForm">
+                    <input type="hidden" name="id" id="recordId" value="">
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Publication Title</label>
+                            <input type="text" class="form-control" name="title" id="title" required placeholder="e.g. Machine Learning Applications in 5G Networks">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Publication Type</label>
+                            <select class="form-select" name="type" id="type" required>
+                                <option value="">Select Type</option>
+                                <option value="Journal">Journal Paper</option>
+                                <option value="Conference">Conference Paper</option>
+                                <option value="Book">Book Published</option>
+                                <option value="Book Chapter">Book Chapter</option>
+                                <option value="Patent">Patent Filed/Granted</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Publisher / Agency</label>
+                            <input type="text" class="form-control" name="publisher" id="publisher" required placeholder="e.g. Springer, IEEE, Elsevier">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Journal Name (Optional)</label>
+                            <input type="text" class="form-control" name="journal" id="journal" placeholder="e.g. IEEE Transactions on Communications">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Conference Name (Optional)</label>
+                            <input type="text" class="form-control" name="conference" id="conference" placeholder="e.g. ICAC3 2025">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Publication</label>
+                            <input type="date" class="form-control" name="date" id="date" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Abstract / Brief Description</label>
+                            <textarea class="form-control" name="description" id="description" rows="3" placeholder="Outline index status, DOI, impact factors, or co-authors details..."></textarea>
+                        </div>
+                        
+                        <div class="col-12 mt-4 text-end">
+                            <button type="button" class="btn btn-light me-2" onclick="resetForm()" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">Save Publication</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Your Publications</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Publication Title</th>
+                                <th>Type</th>
+                                <th>Publisher</th>
+                                <th>Pub Date</th>
+                                <% if (activeYear.isActive) { %>
+                                    <th class="text-end">Actions</th>
+                                <% } %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (records.length === 0) { %>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No publications found. Fill the form above to add.</td>
+                                </tr>
+                            <% } else { %>
+                                <% records.forEach((r, index) => { %>
+                                    <tr>
+                                        <td><%= index + 1 %></td>
+                                        <td>
+                                            <strong><%= r.title %></strong>
+                                            <% if (r.journal) { %><div class="small text-primary"><%= r.journal %></div><% } %>
+                                            <% if (r.conference) { %><div class="small text-secondary"><%= r.conference %></div><% } %>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border"><%= r.type %></span></td>
+                                        <td><%= r.publisher %></td>
+                                        <td><small><%= new Date(r.date).toLocaleDateString() %></small></td>
+                                        <% if (activeYear.isActive) { %>
+                                            <td class="text-end">
+                                                <button class="btn btn-sm btn-outline-secondary me-1" 
+                                                        onclick="editRecord(<%= r.id %>, '<%= r.title.replace(/'/g, '\\\'') %>', '<%= r.type %>', '<%= r.publisher.replace(/'/g, '\\\'') %>', '<%= (r.journal || '').replace(/'/g, '\\\'') %>', '<%= (r.conference || '').replace(/'/g, '\\\'') %>', '<%= new Date(r.date).toISOString().split('T')[0] %>', '<%= (r.description || '').replace(/'/g, '\\\'').replace(/\n/g, '\\n') %>')">
+                                                    Edit
+                                                </button>
+                                                <form action="/faculty/publications/<%= r.id %>/delete" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this publication record?')">Delete</button>
+                                                </form>
+                                            </td>
+                                        <% } %>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editRecord(id, title, type, publisher, journal, conference, date, description) {
+        document.getElementById('recordId').value = id;
+        document.getElementById('title').value = title;
+        document.getElementById('type').value = type;
+        document.getElementById('publisher').value = publisher;
+        document.getElementById('journal').value = journal;
+        document.getElementById('conference').value = conference;
+        document.getElementById('date').value = date;
+        document.getElementById('description').value = description;
+        
+        document.getElementById('formTitle').textContent = 'Edit Publication';
+        document.getElementById('submitBtn').textContent = 'Update Publication';
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        window.scrollTo(0, 0);
+    }
+    
+    function resetForm() {
+        document.getElementById('recordId').value = '';
+        document.getElementById('title').value = '';
+        document.getElementById('type').value = '';
+        document.getElementById('publisher').value = '';
+        document.getElementById('journal').value = '';
+        document.getElementById('conference').value = '';
+        document.getElementById('date').value = '';
+        document.getElementById('description').value = '';
+        
+        document.getElementById('formTitle').textContent = 'Add Publication';
+        document.getElementById('submitBtn').textContent = 'Save Publication';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+</script>
+<%- include('../layout_footer') %>

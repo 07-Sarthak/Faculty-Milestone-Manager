@@ -1,0 +1,240 @@
+<%- include('../layout_header') %>
+<div class="row mb-4 mt-3 align-items-center">
+    <div class="col-md-5">
+        <h2 class="mb-1 fw-bold text-dark">Faculty Performance Directory</h2>
+        <p class="text-muted mb-0">Search, filter, view details, and add administrative remarks for faculty milestones.</p>
+    </div>
+    <div class="col-md-7 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end align-items-center gap-2">
+        <button id="btnRemindAll" class="btn btn-warning shadow-sm fw-bold">
+            <i class="bi bi-envelope-exclamation me-1"></i> Send Reminders to All
+        </button>
+        <span class="badge bg-secondary py-2 px-3 ms-2">
+            Academic Year Filter: <strong><%= selectedYear ? selectedYear.label : 'All' %></strong>
+        </span>
+    </div>
+</div>
+
+<!-- Search & Filter Controls -->
+<div class="card shadow-sm border-0 mb-4 bg-white">
+    <div class="card-body p-4">
+        <form method="GET" action="/admin/view-faculties" class="row g-3 align-items-end">
+            <!-- Search Text -->
+            <div class="col-md-4">
+                <label class="form-label fw-bold small text-secondary">Search Faculty Name or Email</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control border-start-0 bg-light" name="search" placeholder="e.g. Shah or faculty@somaiya.edu" value="<%= searchQuery || '' %>">
+                </div>
+            </div>
+            
+            <!-- Filter Department -->
+            <div class="col-md-3">
+                <label class="form-label fw-bold small text-secondary">Department</label>
+                <select class="form-select bg-light" name="department">
+                    <option value="EXTC" selected>EXTC</option>
+                </select>
+            </div>
+            
+            <!-- Filter Academic Year -->
+            <div class="col-md-3">
+                <label class="form-label fw-bold small text-secondary">Academic Year</label>
+                <select class="form-select bg-light" name="yearId">
+                    <% allYears.forEach(y => { %>
+                        <option value="<%= y.id %>" <%= selectedYear && y.id === selectedYear.id ? 'selected' : '' %>><%= y.label %> <%= y.isActive ? '(Active)' : '(Closed)' %></option>
+                    <% }) %>
+                </select>
+            </div>
+            
+            <!-- Actions -->
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-filter"></i> Apply</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Roster List -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 text-primary fw-bold">Faculty Roster</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">No.</th>
+                        <th>Name</th>
+                        <th>Email ID</th>
+                        <th>Department / Desig.</th>
+                        <th>Account Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (faculties.length === 0) { %>
+                        <tr><td colspan="6" class="text-center text-muted py-5">No faculty users match the search/filter criteria.</td></tr>
+                    <% } else { %>
+                        <% faculties.forEach((f, idx) => { %>
+                            <tr>
+                                <td class="ps-4"><%= idx + 1 %></td>
+                                <td>
+                                    <strong><%= f.profile ? f.profile.name : 'Unknown' %></strong>
+                                    <% if (!f.profile) { %>
+                                        <span class="badge bg-warning ms-1" style="font-size: 0.65em;">No Profile</span>
+                                    <% } %>
+                                </td>
+                                <td class="font-monospace small text-muted"><%= f.email %></td>
+                                <td>
+                                    <% if (f.profile) { %>
+                                        <%= f.profile.department %> - <small class="text-muted"><%= f.profile.designation %></small>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <% if (f.isActive) { %>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+                                    <% } else { %>
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-slash-circle-fill me-1"></i>Deactivated</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <button onclick="sendReminder('<%= f.id %>')" class="btn btn-sm btn-outline-warning" title="Send Email Reminder">
+                                            <i class="bi bi-envelope"></i>
+                                        </button>
+                                        <a href="/admin/faculty/<%= f.id %>?yearId=<%= selectedYear ? selectedYear.id : '' %>" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Details
+                                        </a>
+                                        <a href="/admin/faculty/<%= f.id %>/report?yearId=<%= selectedYear ? selectedYear.id : '' %>" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-file-earmark-pdf"></i> Report / Remarks
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function sendReminder(facultyId) {
+        const result = await Swal.fire({
+            title: 'Send Email Reminder?',
+            text: 'Are you sure you want to send an email reminder to this faculty member for missing sections?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#e63946',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-envelope-check"></i> Yes, send it!',
+            cancelButtonText: 'Cancel'
+        });
+
+        if (!result.isConfirmed) return;
+
+        // Show a elegant loading dialog
+        Swal.fire({
+            title: 'Sending reminder...',
+            html: 'Please wait, checking active year profiles...',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+        
+        try {
+            const response = await fetch(`/admin/api/send-reminder/${facultyId}`, { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                Swal.fire({
+                    title: 'Reminder Sent!',
+                    text: data.message,
+                    icon: 'success',
+                    confirmButtonColor: '#e63946'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Sending Failed',
+                    text: data.error,
+                    icon: 'error',
+                    confirmButtonColor: '#e63946'
+                });
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error',
+                text: 'Failed to send reminder due to connection failure.',
+                icon: 'error',
+                confirmButtonColor: '#e63946'
+            });
+        }
+    }
+
+    document.getElementById('btnRemindAll').addEventListener('click', async () => {
+        const result = await Swal.fire({
+            title: 'Send Bulk Reminders?',
+            text: 'Are you sure you want to send email reminders to ALL active faculty members with missing assessment sections? This might trigger several requests.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e63946',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: '<i class="bi bi-envelope-exclamation"></i> Yes, send to all!',
+            cancelButtonText: 'Cancel'
+        });
+
+        if (!result.isConfirmed) return;
+        
+        const btn = document.getElementById('btnRemindAll');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
+        btn.disabled = true;
+
+        // Show bulk loader
+        Swal.fire({
+            title: 'Processing Bulk Reminders...',
+            html: 'Dispatching notification emails. Please do not close this page.',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        try {
+            const response = await fetch('/admin/api/send-reminder/all', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                Swal.fire({
+                    title: 'Bulk Dispatch Completed',
+                    text: data.message,
+                    icon: 'success',
+                    confirmButtonColor: '#e63946'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Bulk Dispatch Interrupted',
+                    text: data.error,
+                    icon: 'error',
+                    confirmButtonColor: '#e63946'
+                });
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error',
+                text: 'Bulk mailing operation failed.',
+                icon: 'error',
+                confirmButtonColor: '#e63946'
+            });
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    });
+</script>
+
+<%- include('../layout_footer') %>
