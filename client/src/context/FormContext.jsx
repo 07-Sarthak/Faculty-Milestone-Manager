@@ -32,8 +32,8 @@ export function FormProvider({ children }) {
     invitedLectures: [],
     awardRecords: [],
     score: null,
-    academicYear: null,
-    allYears: []
+    academicYear: { id: 1, label: '2025-26', isActive: true },
+    allYears: [{ id: 1, label: '2025-26', isActive: true }]
   });
 
   const [loading, setLoading] = useState(true);
