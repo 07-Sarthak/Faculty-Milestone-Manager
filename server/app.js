@@ -2459,11 +2459,7 @@ app.get('/api/appraisal/summary', async (req, res) => {
     });
   }
 });
-  } catch (err) {
-    console.error('Error fetching appraisal summary:', err);
-    res.status(500).json({ error: 'Failed to fetch appraisal data.' });
-  }
-});
+
 
 // POST /api/appraisal/part-b — Create or update a teaching record (JSON response)
 app.post('/api/appraisal/part-b', requireRole('FACULTY'), async (req, res) => {
