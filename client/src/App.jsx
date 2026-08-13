@@ -16,16 +16,10 @@ import { API_BASE } from './api/config';
 const routerBasename = import.meta.env.VITE_ROUTER_BASENAME ?? (import.meta.env.DEV ? '/faculty/appraisal' : '');
 
 function ProtectedRoute({ children }) {
-
   const [checking, setChecking] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('fmm_user'));
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      setChecking(false);
-      return;
-    }
-
     let isMounted = true;
     const token = localStorage.getItem('fmm_token');
     const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
@@ -35,33 +29,38 @@ function ProtectedRoute({ children }) {
         if (res.ok) return res.json();
         throw new Error('Not authenticated');
       })
-
       .then(data => {
         if (isMounted) {
           if (data && data.user) {
             localStorage.setItem('fmm_user', JSON.stringify({ email: data.user.email, role: data.user.role }));
             setIsAuthenticated(true);
           } else {
+            localStorage.removeItem('fmm_user');
+            localStorage.removeItem('fmm_token');
             setIsAuthenticated(false);
           }
         }
       })
       .catch(() => {
-        if (isMounted) setIsAuthenticated(false);
+        if (isMounted) {
+          localStorage.removeItem('fmm_user');
+          localStorage.removeItem('fmm_token');
+          setIsAuthenticated(false);
+        }
       })
       .finally(() => {
         if (isMounted) setChecking(false);
       });
 
     return () => { isMounted = false; };
-  }, [isAuthenticated]);
+  }, []);
 
   if (checking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white font-sans">
         <div className="flex items-center gap-3 bg-slate-800 px-6 py-4 rounded-2xl border border-slate-700 shadow-xl">
           <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-sm font-semibold tracking-wide">Authenticating session...</span>
+          <span className="text-sm font-semibold tracking-wide font-sans">Authenticating session...</span>
         </div>
       </div>
     );
@@ -73,6 +72,7 @@ function ProtectedRoute({ children }) {
 
   return children;
 }
+
 
 
 function App() {
