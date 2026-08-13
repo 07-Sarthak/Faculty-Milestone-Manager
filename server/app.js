@@ -257,16 +257,20 @@ app.get('/login', (req, res) => {
   });
 });
 
-// POST /login — email + password + role login via standard HTML form
-app.post('/login', async (req, res) => {
+// POST /login and POST /api/login — email + password + role login (HTML form or JSON API)
+app.post(['/login', '/api/login'], async (req, res) => {
   const { role, email: rawEmail, password } = req.body;
   const email = rawEmail ? rawEmail.toLowerCase().trim() : '';
 
+  const isJson = req.path.startsWith('/api/') || (req.headers.accept && req.headers.accept.includes('application/json')) || (req.headers['content-type'] && req.headers['content-type'].includes('application/json'));
+
   if (!email || !password || !role) {
+    if (isJson) return res.status(400).json({ success: false, error: 'Role, email, and password are required.' });
     return res.render('login', { error: 'Role, email, and password are required.', success: null });
   }
 
   if (!email.endsWith('@somaiya.edu')) {
+    if (isJson) return res.status(400).json({ success: false, error: 'Access restricted to @somaiya.edu accounts only.' });
     return res.render('login', { error: 'Access restricted to @somaiya.edu accounts only.', success: null });
   }
 
@@ -277,19 +281,23 @@ app.post('/login', async (req, res) => {
     });
 
     if (!user || !user.password) {
+      if (isJson) return res.status(401).json({ success: false, error: 'Invalid email or password.' });
       return res.render('login', { error: 'Invalid email or password.', success: null });
     }
 
     const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
+      if (isJson) return res.status(401).json({ success: false, error: 'Invalid email or password.' });
       return res.render('login', { error: 'Invalid email or password.', success: null });
     }
 
     if (user.role !== role) {
+      if (isJson) return res.status(403).json({ success: false, error: 'Invalid role selected for this account.' });
       return res.render('login', { error: `Invalid role selected for this account.`, success: null });
     }
 
     if (!user.isActive) {
+      if (isJson) return res.status(403).json({ success: false, error: 'Your account has been deactivated. Please contact the administrator.' });
       return res.render('login', { error: 'Your account has been deactivated. Please contact the administrator.', success: null });
     }
 
@@ -302,16 +310,28 @@ app.post('/login', async (req, res) => {
     req.session.user = { id: user.id, email: user.email, role: user.role, token };
     req.session.selectedYearId = null;
 
-    if (user.role === 'ADMIN') {
-      return res.redirect('/admin/dashboard');
-    } else {
-      return res.redirect('/faculty/appraisal/dashboard');
-    }
+    req.session.save((err) => {
+      if (isJson) {
+        return res.json({
+          success: true,
+          user: { id: user.id, email: user.email, role: user.role, token },
+          redirectTo: user.role === 'ADMIN' ? '/admin/dashboard' : '/faculty/appraisal/dashboard'
+        });
+      }
+
+      if (user.role === 'ADMIN') {
+        return res.redirect('/admin/dashboard');
+      } else {
+        return res.redirect('/faculty/appraisal/dashboard');
+      }
+    });
   } catch (err) {
     console.error(err);
+    if (isJson) return res.status(500).json({ success: false, error: 'Server error during login.' });
     return res.render('login', { error: 'Server error during login.', success: null });
   }
 });
+
 
 // POST /register — new faculty self-registration via standard HTML form
 app.post('/register', async (req, res) => {

@@ -17,28 +17,39 @@ export default function Login() {
     setError('');
 
     try {
-      // Save authenticated user locally
-      const userData = { email, role, loggedInAt: new Date().toISOString() };
-      localStorage.setItem('fmm_user', JSON.stringify(userData));
-      
-      // Attempt backend login sync if backend available
-      try {
-        await fetch(`${API_BASE}/api/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password, role })
-        });
-      } catch (err) {
-        // Fallback to local session
+      const res = await fetch(`${API_BASE}/api/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password, role })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        setError(data.error || 'Login failed. Please check your credentials and role.');
+        setLoading(false);
+        return;
       }
 
-      navigate('/dashboard');
+      const userData = { email: data.user.email, role: data.user.role, token: data.user.token, loggedInAt: new Date().toISOString() };
+      localStorage.setItem('fmm_user', JSON.stringify(userData));
+      if (data.user.token) {
+        localStorage.setItem('fmm_token', data.user.token);
+      }
+
+      if (data.user.role === 'ADMIN') {
+        window.location.href = '/admin/dashboard';
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
-      setError('Login failed. Please check credentials.');
+      setError('Login failed. Connection error or server unavailable.');
     } finally {
       setLoading(false);
     }
   };
+
 
   const selectQuickUser = (selectedEmail, selectedPass, selectedRole) => {
     setEmail(selectedEmail);
