@@ -4,6 +4,7 @@ import { Plus, Trash2, Edit3, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import MarkingCriteriaBadge from '../../components/MarkingCriteriaBadge';
 import AICertificateExtractor from '../../components/AICertificateExtractor';
+import ConferenceSuggestions from '../../components/ConferenceSuggestions';
 import { API_BASE } from '../../api/config';
 
 export default function PartDForm() {
@@ -162,14 +163,14 @@ export default function PartDForm() {
   const totalCat3Self = Object.values(scores).reduce((sum, v) => sum + v, 0);
 
   const tabs = [
-    { id: 'journals', label: 'III (A) Journals', count: data.publications?.length },
-    { id: 'books', label: 'III (B) Books', count: data.bookChapters?.length },
-    { id: 'projects', label: 'III (C) Projects', count: data.researchProjects?.length },
-    { id: 'guidance', label: 'III (D) Guidance', count: data.researchGuidance?.length },
-    { id: 'fdp', label: 'III (E)(i) FDP/Training', count: data.fdpRecords?.length },
-    { id: 'conferences', label: 'III (E)(ii) Conferences', count: data.papersPresented?.length },
-    { id: 'lectures', label: 'III (E)(iii) Lectures', count: data.invitedLectures?.length },
-    { id: 'awards', label: 'III (F) Awards/Patents', count: data.awardRecords?.length }
+    { id: 'journals', label: 'III (A) Journals', count: (data.publications || []).length },
+    { id: 'books', label: 'III (B) Books', count: (data.bookChapters || []).length },
+    { id: 'projects', label: 'III (C) Projects', count: (data.researchProjects || []).length },
+    { id: 'guidance', label: 'III (D) Guidance', count: (data.researchGuidance || []).length },
+    { id: 'fdp', label: 'III (E)(i) FDP/Training', count: (data.fdpRecords || []).length },
+    { id: 'conferences', label: 'III (E)(ii) Conferences', count: (data.papersPresented || []).length },
+    { id: 'lectures', label: 'III (E)(iii) Lectures', count: (data.invitedLectures || []).length },
+    { id: 'awards', label: 'III (F) Awards/Patents', count: (data.awardRecords || []).length }
   ];
 
   const totalResearchCount = tabs.reduce((acc, t) => acc + (t.count || 0), 0);
@@ -313,10 +314,10 @@ export default function PartDForm() {
                 </tr>
               </thead>
               <tbody>
-                {data.bookChapters.length === 0 ? (
+                {(!data.bookChapters || data.bookChapters.length === 0) ? (
                   <tr><td colSpan="5" className="border border-black p-3 text-gray-400 italic">No book entries logged.</td></tr>
                 ) : (
-                  data.bookChapters.map(b => (
+                  (data.bookChapters || []).map(b => (
                     <tr key={b.id}>
                       <td className="border border-black p-2 text-left"><strong>{b.bookTitle}</strong> {b.title ? `(${b.title})` : ''}</td>
                       <td className="border border-black p-2">{b.editorPublisher}</td>
@@ -369,10 +370,10 @@ export default function PartDForm() {
                 </tr>
               </thead>
               <tbody>
-                {data.researchProjects.length === 0 ? (
+                {(!data.researchProjects || data.researchProjects.length === 0) ? (
                   <tr><td colSpan="6" className="border border-black p-3 text-gray-400 italic">No project entries logged.</td></tr>
                 ) : (
-                  data.researchProjects.map(p => (
+                  (data.researchProjects || []).map(p => (
                     <tr key={p.id}>
                       <td className="border border-black p-2 text-left">{p.title}</td>
                       <td className="border border-black p-2">{p.agency}</td>
@@ -424,10 +425,10 @@ export default function PartDForm() {
                 </tr>
               </thead>
               <tbody>
-                {data.researchGuidance.length === 0 ? (
+                {(!data.researchGuidance || data.researchGuidance.length === 0) ? (
                   <tr><td colSpan="6" className="border border-black p-3 text-gray-400 italic">No guidance logged.</td></tr>
                 ) : (
-                  data.researchGuidance.map(g => (
+                  (data.researchGuidance || []).map(g => (
                     <tr key={g.id}>
                       <td className="border border-black p-2 font-bold">{g.degreeType}</td>
                       <td className="border border-black p-2">{g.noEnrolled}</td>
@@ -476,10 +477,10 @@ export default function PartDForm() {
                 </tr>
               </thead>
               <tbody>
-                {data.fdpRecords.length === 0 ? (
+                {(!data.fdpRecords || data.fdpRecords.length === 0) ? (
                   <tr><td colSpan="5" className="border border-black p-3 text-gray-400 italic">No courses logged.</td></tr>
                 ) : (
-                  data.fdpRecords.map(f => (
+                  (data.fdpRecords || []).map(f => (
                     <tr key={f.id}>
                       <td className="border border-black p-2 text-left">
                         <div className="font-semibold">{f.programme}</div>
@@ -556,10 +557,10 @@ export default function PartDForm() {
                 </tr>
               </thead>
               <tbody>
-                {data.papersPresented.length === 0 ? (
+                {(!data.papersPresented || data.papersPresented.length === 0) ? (
                   <tr><td colSpan="5" className="border border-black p-3 text-gray-400 italic">No presentations logged.</td></tr>
                 ) : (
-                  data.papersPresented.map(p => (
+                  (data.papersPresented || []).map(p => (
                     <tr key={p.id}>
                       <td className="border border-black p-2 text-left">
                         <div className="font-semibold">{p.titleOfPaper}</div>
@@ -624,10 +625,10 @@ export default function PartDForm() {
                 </tr>
               </thead>
               <tbody>
-                {data.invitedLectures.length === 0 ? (
+                {(!data.invitedLectures || data.invitedLectures.length === 0) ? (
                   <tr><td colSpan="5" className="border border-black p-3 text-gray-400 italic">No lectures logged.</td></tr>
                 ) : (
-                  data.invitedLectures.map(l => (
+                  (data.invitedLectures || []).map(l => (
                     <tr key={l.id}>
                       <td className="border border-black p-2 text-left">{l.titleOfLecture}</td>
                       <td className="border border-black p-2">{l.titleOfConference}</td>
@@ -684,10 +685,10 @@ export default function PartDForm() {
                 </tr>
               </thead>
               <tbody>
-                {data.awardRecords.length === 0 ? (
+                {(!data.awardRecords || data.awardRecords.length === 0) ? (
                   <tr><td colSpan="5" className="border border-black p-3 text-gray-400 italic">No awards logged.</td></tr>
                 ) : (
-                  data.awardRecords.map(a => (
+                  (data.awardRecords || []).map(a => (
                     <tr key={a.id}>
                       <td className="border border-black p-2 text-left"><strong>{a.awardName}</strong> {a.fellowshipPostDoc ? `(${a.fellowshipPostDoc})` : ''}</td>
                       <td className="border border-black p-2">{a.agency}</td>

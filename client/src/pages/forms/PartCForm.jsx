@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useForm } from '../../context/FormContext';
 import { Plus, Trash2, Edit3, Sparkles } from 'lucide-react';
 import { API_BASE } from '../../api/config';
+import MarkingCriteriaBadge from '../../components/MarkingCriteriaBadge';
 
 export default function PartCForm() {
-  const { data, saveCategoryII, saveAppraisalScores, loading } = useForm();
+  const { data, saveCategoryII, saveAppraisalScores, fetchData, loading } = useForm();
   
   const isAdmin = data.user?.role === 'ADMIN';
   const hasActivities = data.activities && data.activities.length > 0;
@@ -58,7 +59,7 @@ export default function PartCForm() {
   // Self-Evaluation Auto Score Calculator for Category II
   const autoSelfEvaluateScore = () => {
     const calcScore = (type) => {
-      const typeActs = data.activities.filter(a => a.categoryType === type);
+      const typeActs = (data.activities || []).filter(a => a.categoryType === type);
       const totalClaimed = typeActs.reduce((sum, a) => sum + (a.selfScore || 0), 0);
       return Math.min(15, totalClaimed > 0 ? totalClaimed : 10);
     };
@@ -121,9 +122,11 @@ export default function PartCForm() {
         await fetch(`${API_BASE}/api/appraisal/part-c/${id}/delete`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ userId: data.profile?.userId })
         });
-        window.location.reload();
+        if (typeof fetchData === 'function') fetchData();
+        else window.location.reload();
       } catch (err) {
         console.error(err);
       }
@@ -150,10 +153,10 @@ export default function PartCForm() {
   }
 
   // Group activities
-  const type1Activities = data.activities.filter(a => a.categoryType === '1');
-  const type2Activities = data.activities.filter(a => a.categoryType === '2');
-  const type3Activities = data.activities.filter(a => a.categoryType === '3');
-  const type4Activities = data.activities.filter(a => a.categoryType === '4');
+  const type1Activities = (data.activities || []).filter(a => a.categoryType === '1');
+  const type2Activities = (data.activities || []).filter(a => a.categoryType === '2');
+  const type3Activities = (data.activities || []).filter(a => a.categoryType === '3');
+  const type4Activities = (data.activities || []).filter(a => a.categoryType === '4');
 
   const totalCat2Self = Object.values(scores).reduce((sum, v) => sum + v, 0);
 

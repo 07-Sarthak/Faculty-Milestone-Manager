@@ -77,12 +77,10 @@
                                         </button>
                                     </form>
 
-                                    <!-- Permanent delete button with warning -->
-                                    <form action="/admin/faculty/<%= f.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('CRITICAL WARNING: This will permanently delete this faculty and ALL their records. We recommend deactivating them instead. Continue?')">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Faculty Permanent">
-                                            <i class="bi bi-trash"></i> Delete
-                                        </button>
-                                    </form>
+                                    <!-- Permanent delete button with custom popup modal -->
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="openDeleteModal(<%= f.id %>, '<%= f.email %>')" data-bs-toggle="modal" data-bs-target="#deleteFacultyModal" title="Delete Faculty Permanent">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
                                 </td>
                             </tr>
                         <% }) %>
@@ -150,10 +148,55 @@
     </div>
 </div>
 
+<!-- Custom Delete Faculty Confirmation Modal -->
+<div class="modal fade" id="deleteFacultyModal" tabindex="-1" aria-labelledby="deleteFacultyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="deleteFacultyModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Permanent Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="deleteFacultyForm" action="/admin/faculty/0/delete" method="POST">
+                <div class="modal-body p-4">
+                    <div class="alert alert-danger d-flex align-items-start mb-3">
+                        <i class="bi bi-shield-slash-fill fs-3 me-3 flex-shrink-0"></i>
+                        <div>
+                            <strong class="d-block mb-1">Warning: Irreversible Action!</strong>
+                            Deleting account for <span id="deleteFacultyEmailHighlight" class="fw-bold text-decoration-underline"></span> will permanently erase all associated appraisal data, including:
+                        </div>
+                    </div>
+                    <ul class="list-group list-group-flush small mb-3 border rounded">
+                        <li class="list-group-item text-secondary"><i class="bi bi-x-circle text-danger me-2"></i>Faculty Profile & Details</li>
+                        <li class="list-group-item text-secondary"><i class="bi bi-x-circle text-danger me-2"></i>Teaching Records & Work Responsibilities</li>
+                        <li class="list-group-item text-secondary"><i class="bi bi-x-circle text-danger me-2"></i>Publications, Books & Research Projects</li>
+                        <li class="list-group-item text-secondary"><i class="bi bi-x-circle text-danger me-2"></i>Uploaded Certificates & Appraisal Scores</li>
+                    </ul>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-info-circle me-1"></i> Tip: If you only want to temporarily revoke access, consider <strong>Deactivating</strong> the account instead.
+                    </p>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger font-weight-bold px-4">
+                        <i class="bi bi-trash-fill me-1"></i> Delete Account Permanently
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
     function openEditModal(facultyId, currentEmail) {
         document.getElementById('editFacultyForm').action = '/admin/faculty/' + facultyId + '/edit';
         document.getElementById('editEmailInput').value = currentEmail;
+    }
+
+    function openDeleteModal(facultyId, facultyEmail) {
+        document.getElementById('deleteFacultyForm').action = '/admin/faculty/' + facultyId + '/delete';
+        document.getElementById('deleteFacultyEmailHighlight').textContent = facultyEmail;
     }
 </script>
 <%- include('../layout_footer') %>

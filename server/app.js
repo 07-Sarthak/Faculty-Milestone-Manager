@@ -12,6 +12,7 @@ const { OAuth2Client } = require('google-auth-library');
 const puppeteer = require('puppeteer');
 const cron = require('node-cron');
 const nodemailer = require('nodemailer');
+const cors = require('cors');
 
 const prisma = new PrismaClient();
 const app = express();
@@ -20,21 +21,80 @@ const PORT = process.env.PORT || 3000;
 // Initialize Google OAuth2 Client
 const googleClient = process.env.GOOGLE_CLIENT_ID ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID) : null;
 
-// Initialize Nodemailer transporter (only used if SMTP_USER is set in .env)
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: parseInt(process.env.SMTP_PORT) || 587,
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || ''
+// Initialize Nodemailer transporter safely (with live Ethereal test SMTP fallback if SMTP_PASS is omitted or invalid)
+let activeTransporter = null;
+let emailTransportType = 'none'; // 'smtp', 'ethereal', or 'none'
+let lastSmtpError = null;
+
+async function getTransporter() {
+  // If we already have a working live SMTP connection, reuse it
+  if (activeTransporter && emailTransportType === 'smtp') {
+    return activeTransporter;
   }
-});
+
+  // Reload dotenv to pick up any changes in server/.env without needing full server restart
+  require('dotenv').config({ override: true });
+
+  // Always try configured SMTP first if credentials are present
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    try {
+      const smtpTransporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || 'smtp.gmail.com',
+        port: parseInt(process.env.SMTP_PORT) || 587,
+        secure: parseInt(process.env.SMTP_PORT) === 465,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS
+        }
+      });
+      // Verify the SMTP connection actually works
+      await smtpTransporter.verify();
+      activeTransporter = smtpTransporter;
+      emailTransportType = 'smtp';
+      lastSmtpError = null;
+      console.log(`[Email Service] ✅ Live SMTP connected successfully: ${process.env.SMTP_USER}`);
+      return activeTransporter;
+    } catch (smtpErr) {
+      lastSmtpError = smtpErr.message;
+      console.error(`[Email Service] ⚠️ Live SMTP authentication FAILED for ${process.env.SMTP_USER}: ${smtpErr.message}`);
+      console.error('[Email Service] IMPORTANT: Gmail requires a 16-character App Password (from https://myaccount.google.com/apppasswords), NOT your regular account password.');
+    }
+  }
+
+  if (activeTransporter && emailTransportType === 'ethereal') {
+    return activeTransporter;
+  }
+
+  // Fallback: Ethereal test SMTP (emails viewable at ethereal.email, NOT delivered to real inbox)
+  try {
+    const testAccount = await nodemailer.createTestAccount();
+    activeTransporter = nodemailer.createTransport({
+      host: 'smtp.ethereal.email',
+      port: 587,
+      secure: false,
+      auth: {
+        user: testAccount.user,
+        pass: testAccount.pass
+      }
+    });
+    emailTransportType = 'ethereal';
+    console.log(`[Email Service] 📧 Ethereal test SMTP initialized: ${testAccount.user}`);
+    console.log(`[Email Service] 📧 View test emails at: https://ethereal.email/login (user: ${testAccount.user}, pass: ${testAccount.pass})`);
+    return activeTransporter;
+  } catch (err) {
+    console.error('[Email Service] ❌ Failed to create Ethereal test SMTP account:', err);
+    emailTransportType = 'none';
+    return null;
+  }
+}
 
 // Multer config for file uploads (certificates and supporting docs)
-const uploadDir = path.join(__dirname, 'uploads');
+const uploadDir = process.env.VERCEL 
+  ? path.join('/tmp', 'uploads')
+  : path.join(__dirname, 'uploads');
+
 if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir);
+  fs.mkdirSync(uploadDir, { recursive: true });
 }
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
@@ -64,27 +124,30 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 const isProduction = process.env.NODE_ENV === 'production';
 
-if (isProduction) {
+if (isProduction || process.env.VERCEL) {
   app.set('trust proxy', 1);
 }
 
-app.use((req, res, next) => {
-  const clientUrl = process.env.CLIENT_URL;
-  const requestOrigin = req.headers.origin;
-  // In production, match CLIENT_URL or exact requesting origin
-  const allowedOrigin = clientUrl || requestOrigin || 'http://localhost:5173';
-  
-  res.header('Access-Control-Allow-Origin', allowedOrigin);
-  res.header('Access-Control-Allow-Credentials', 'true');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
-  next();
-});
+app.use(cors({
+  origin: function (origin, callback) {
+    // Allow requests with no origin (same-origin, curl, mobile apps)
+    if (!origin) return callback(null, true);
+    // Allow any localhost origin during development
+    if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+      return callback(null, true);
+    }
+    // Allow configured CLIENT_URL in production
+    if (process.env.CLIENT_URL && origin === process.env.CLIENT_URL) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
+}));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(uploadDir));
 
 app.use(session({
   secret: process.env.SESSION_SECRET || 'faculty-secret-key-123',
@@ -1007,6 +1070,79 @@ app.get('/faculty/certificates', requireRole('FACULTY'), (req, res) => {
 });
 
 
+// Certificate Management Upload via OCR (used by certificates.ejs)
+app.post('/faculty/certificates/upload-ocr', requireRole('FACULTY'), upload.single('certificateFile'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded.' });
+
+    const filepath = `/uploads/${req.file.filename}`;
+    const fullPath = req.file.path;
+    const ext = path.extname(req.file.originalname).toLowerCase();
+
+    let pdfText = '';
+    if (ext === '.pdf') {
+      try {
+        const pdfParse = require('pdf-parse');
+        const dataBuffer = fs.readFileSync(fullPath);
+        const pdfData = await pdfParse(dataBuffer);
+        pdfText = pdfData.text || '';
+      } catch (e) {}
+    }
+
+    let inferredTitle = req.file.originalname
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[-_]/g, ' ')
+      .replace(/\b(certificate|cert|pdf|jpg|jpeg|png)\b/gi, '')
+      .trim();
+    inferredTitle = inferredTitle ? inferredTitle.charAt(0).toUpperCase() + inferredTitle.slice(1) : 'Certificate of Milestone Completion';
+
+    // Regex date matching
+    const dateMatches = pdfText.match(/\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{2}[\/\.-]\d{2}[\/\.-]\d{4}|\d{4}-\d{2}-\d{2})\b/gi) || [];
+
+    return res.json({
+      success: true,
+      filepath,
+      filename: req.file.originalname,
+      inferredTitle,
+      ocrText: pdfText || 'File uploaded successfully.',
+      detectedDates: Array.from(new Set(dateMatches))
+    });
+  } catch (err) {
+    console.error('OCR Upload Error:', err);
+    res.status(500).json({ success: false, error: 'Failed to process certificate file.' });
+  }
+});
+
+// Save confirmed certificate to database
+app.post('/faculty/certificates/confirm', requireRole('FACULTY'), async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const year = res.locals.activeYear;
+    const { filepath, filename, certName, startDate, endDate } = req.body;
+
+    if (!filepath || !certName) {
+      return res.status(400).json({ success: false, error: 'Filepath and Certificate Title are required.' });
+    }
+
+    const cert = await prisma.certificate.create({
+      data: {
+        userId,
+        academicYearId: year.id,
+        filename: filename || 'Certificate',
+        certName,
+        filepath,
+        startDate: startDate ? new Date(startDate) : null,
+        endDate: endDate ? new Date(endDate) : null
+      }
+    });
+
+    res.json({ success: true, cert });
+  } catch (err) {
+    console.error('Certificate Confirm Error:', err);
+    res.status(500).json({ success: false, error: 'Failed to save certificate record.' });
+  }
+});
+
 // Delete certificate permanently
 app.post('/faculty/certificates/:id/delete', requireRole('FACULTY'), async (req, res) => {
   const certId = parseInt(req.params.id);
@@ -1035,69 +1171,41 @@ app.get('/faculty/report', requireRole('FACULTY'), (req, res) => {
 
 // Build Helper to get entire report data
 async function getReportData(userId, yearId) {
-  const faculty = await prisma.user.findUnique({
-    where: { id: userId },
-    include: { profile: true }
-  });
-  
-  const year = await prisma.academicYear.findUnique({ where: { id: yearId } });
-  
-  const teachingRecords = await prisma.teachingRecord.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-  
-  const workRecords = await prisma.workRecord.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-  
-  const publications = await prisma.publication.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const bookChapters = await prisma.bookChapter.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const researchProjects = await prisma.researchProject.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const researchGuidance = await prisma.researchGuidance.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const fdpRecords = await prisma.fdpRecord.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const papersPresented = await prisma.paperPresented.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const invitedLectures = await prisma.invitedLecture.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const awardRecords = await prisma.awardRecord.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-  
-  const certificates = await prisma.certificate.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-
-  const score = await prisma.appraisalScore.findUnique({
-    where: { userId_academicYearId: { userId, academicYearId: yearId } }
-  });
-
-  const activities = await prisma.categoryIIActivity.findMany({
-    where: { userId, academicYearId: yearId }
-  });
-  
-  const remark = await prisma.remark.findFirst({
-    where: { userId, academicYearId: yearId },
-    orderBy: { createdAt: 'desc' }
-  });
+  const [
+    faculty,
+    year,
+    teachingRecords,
+    workRecords,
+    publications,
+    bookChapters,
+    researchProjects,
+    researchGuidance,
+    fdpRecords,
+    papersPresented,
+    invitedLectures,
+    awardRecords,
+    certificates,
+    score,
+    activities,
+    remark
+  ] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, include: { profile: true } }),
+    prisma.academicYear.findUnique({ where: { id: yearId } }),
+    prisma.teachingRecord.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.workRecord.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.publication.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.bookChapter.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.researchProject.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.researchGuidance.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.fdpRecord.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.paperPresented.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.invitedLecture.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.awardRecord.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.certificate.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.appraisalScore.findUnique({ where: { userId_academicYearId: { userId, academicYearId: yearId } } }),
+    prisma.categoryIIActivity.findMany({ where: { userId, academicYearId: yearId } }),
+    prisma.remark.findFirst({ where: { userId, academicYearId: yearId }, orderBy: { createdAt: 'desc' } })
+  ]);
 
   return {
     faculty,
@@ -1423,49 +1531,37 @@ app.get('/admin/faculty/:id', requireRole('ADMIN'), async (req, res) => {
 
   if (!faculty) return res.status(404).send('Faculty not found');
 
-  const teachingRecords = await prisma.teachingRecord.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const workRecords = await prisma.workRecord.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const publications = await prisma.publication.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const bookChapters = await prisma.bookChapter.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const researchProjects = await prisma.researchProject.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const researchGuidance = await prisma.researchGuidance.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const fdpRecords = await prisma.fdpRecord.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const papersPresented = await prisma.paperPresented.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const invitedLectures = await prisma.invitedLecture.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const awardRecords = await prisma.awardRecord.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const certificates = await prisma.certificate.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const activities = await prisma.categoryIIActivity.findMany({
-    where: { userId: facultyId, academicYearId: selectedYear.id }
-  });
-  const score = await prisma.appraisalScore.findUnique({
-    where: { userId_academicYearId: { userId: facultyId, academicYearId: selectedYear.id } }
-  });
-  const currentRemark = await prisma.remark.findFirst({
-    where: { userId: facultyId, academicYearId: selectedYear.id },
-    orderBy: { createdAt: 'desc' }
-  });
+  const [
+    teachingRecords,
+    workRecords,
+    publications,
+    bookChapters,
+    researchProjects,
+    researchGuidance,
+    fdpRecords,
+    papersPresented,
+    invitedLectures,
+    awardRecords,
+    certificates,
+    activities,
+    score,
+    currentRemark
+  ] = await Promise.all([
+    prisma.teachingRecord.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.workRecord.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.publication.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.bookChapter.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.researchProject.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.researchGuidance.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.fdpRecord.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.paperPresented.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.invitedLecture.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.awardRecord.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.certificate.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.categoryIIActivity.findMany({ where: { userId: facultyId, academicYearId: selectedYear.id } }),
+    prisma.appraisalScore.findUnique({ where: { userId_academicYearId: { userId: facultyId, academicYearId: selectedYear.id } } }),
+    prisma.remark.findFirst({ where: { userId: facultyId, academicYearId: selectedYear.id }, orderBy: { createdAt: 'desc' } })
+  ]);
 
   res.render('admin/faculty_view', {
     faculty,
@@ -1808,14 +1904,26 @@ K. J. Somaiya Institute of Technology`;
         const logPath = path.join(__dirname, 'uploads', 'email_logs.txt');
         fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] To: ${f.email}\nSubject: Faculty Milestone Manager Reminder\nBody:\n${emailBody}\n=====================\n`);
 
-        // Send actual mail if SMTP credentials are set
-        if (process.env.SMTP_USER) {
-          await transporter.sendMail({
-            from: `"Faculty Milestone Manager" <${process.env.SMTP_USER}>`,
-            to: f.email,
-            subject: 'Faculty Milestone Manager Reminder',
-            text: emailBody
-          });
+        // Send mail via configured SMTP or Ethereal test transport
+        const mailTransporter = await getTransporter();
+        if (mailTransporter) {
+          try {
+            const info = await mailTransporter.sendMail({
+              from: `"Faculty Milestone Manager" <${process.env.SMTP_USER || 'no-reply@ethereal.email'}>`,
+              to: f.email,
+              subject: 'Faculty Milestone Manager Reminder',
+              text: emailBody
+            });
+            const previewUrl = nodemailer.getTestMessageUrl(info);
+            if (previewUrl) {
+              console.log(`[Email Sent to Ethereal Live Test Inbox]: ${previewUrl}`);
+              fs.appendFileSync(logPath, `Live Ethereal Test Inbox URL: ${previewUrl}\n`);
+            } else {
+              console.log(`[Email Sent over Live SMTP to ${f.email}]`);
+            }
+          } catch (mailErr) {
+            console.error(`[SMTP Warning] Failed to send email to ${f.email}:`, mailErr.message);
+          }
         }
         sentCount++;
       }
@@ -1831,7 +1939,15 @@ K. J. Somaiya Institute of Technology`;
 app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
   try {
     const count = await sendMonthlyReminders();
-    res.json({ success: true, count, message: `Successfully sent ${count} reminders.` });
+    let message;
+    if (emailTransportType === 'smtp') {
+      message = `Successfully sent ${count} email reminders via SMTP to real inboxes.`;
+    } else if (emailTransportType === 'ethereal') {
+      message = `Sent ${count} reminders to Ethereal test inbox. Emails are NOT delivered to real inboxes. To fix: set SMTP_PASS to a Gmail App Password in server/.env`;
+    } else {
+      message = `Generated ${count} reminders (logged to file only). Email service not available.`;
+    }
+    res.json({ success: true, count, message, smtpActive: emailTransportType === 'smtp' });
   } catch (error) {
     res.status(500).json({ success: false, error: 'Failed to send reminders' });
   }
@@ -1840,7 +1956,17 @@ app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) 
 app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), async (req, res) => {
   try {
     const count = await sendMonthlyReminders(req.params.facultyId);
-    res.json({ success: true, count, message: count > 0 ? 'Reminder sent successfully.' : 'Faculty has no missing sections.' });
+    let message;
+    if (count === 0) {
+      message = 'Faculty member has all sections completed. No reminder needed.';
+    } else if (emailTransportType === 'smtp') {
+      message = `Successfully sent email reminder via SMTP to real inbox.`;
+    } else if (emailTransportType === 'ethereal') {
+      message = `Generated reminder. (Note: Gmail SMTP auth failed - using Ethereal test inbox. To deliver to real inbox, set SMTP_PASS to a 16-character Gmail App Password in server/.env).`;
+    } else {
+      message = `Generated reminder (logged to file only). Email service not available.`;
+    }
+    res.json({ success: true, count, message, smtpActive: emailTransportType === 'smtp' });
   } catch (error) {
     res.status(500).json({ success: false, error: 'Failed to send reminder' });
   }
@@ -2659,7 +2785,7 @@ app.post('/api/ai/extract-certificate', requireRole('FACULTY'), upload.single('c
       const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
       
       // Valid Gemini models supported by API key
-      const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-flash-latest', 'gemini-pro-latest'];
+      const modelsToTry = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-pro-latest'];
 
       const strictPrompt = `You are a high-precision AI document OCR and certificate extraction engine.
 Analyze the provided certificate image/document CAREFULLY and extract all key metadata accurately.
@@ -2691,30 +2817,35 @@ Return ONLY a valid JSON object with NO MARKDOWN, NO EXPLANATION, matching this 
       for (const modelName of modelsToTry) {
         try {
           const model = genAI.getGenerativeModel({ model: modelName });
-          if (ext === '.pdf') {
-            let pdfText = '';
-            try {
-              const pdfParse = require('pdf-parse');
-              const dataBuffer = fs.readFileSync(fullPath);
-              const pdfData = await pdfParse(dataBuffer);
-              pdfText = pdfData.text || '';
-            } catch (pdfErr) {
-              console.error('PDF Parse Error:', pdfErr);
-            }
-            const textPrompt = `${strictPrompt}\n\nCERTIFICATE TEXT CONTENT:\n${pdfText || '(no plain text extracted, please analyze structure)'}`;
-            result = await model.generateContent(textPrompt);
-          } else {
-            const imageBytes = fs.readFileSync(fullPath);
-            const base64Image = imageBytes.toString('base64');
-            let mimeType = 'image/jpeg';
-            if (ext === '.png') mimeType = 'image/png';
-            if (ext === '.webp') mimeType = 'image/webp';
+          const fileBytes = fs.readFileSync(fullPath);
+          const base64Data = fileBytes.toString('base64');
+          
+          let mimeType = 'image/jpeg';
+          if (ext === '.pdf') mimeType = 'application/pdf';
+          else if (ext === '.png') mimeType = 'image/png';
+          else if (ext === '.webp') mimeType = 'image/webp';
 
+          try {
+            // Attempt direct multi-modal inline data prompt (works for images and PDFs in Gemini 1.5/2.0/2.5)
             result = await model.generateContent([
               strictPrompt,
-              { inlineData: { mimeType, data: base64Image } }
+              { inlineData: { mimeType, data: base64Data } }
             ]);
+          } catch (inlineErr) {
+            // Fallback for PDFs if inline binary model call fails
+            if (ext === '.pdf') {
+              let pdfText = '';
+              try {
+                const pdfParse = require('pdf-parse');
+                pdfText = (await pdfParse(fileBytes)).text || '';
+              } catch (pdfErr) {}
+              const textPrompt = `${strictPrompt}\n\nCERTIFICATE TEXT CONTENT:\n${pdfText || '(scanned certificate document)'}`;
+              result = await model.generateContent(textPrompt);
+            } else {
+              throw inlineErr;
+            }
           }
+
           if (result && result.response) {
             console.log(`Gemini extraction succeeded using model: ${modelName}`);
             break;
@@ -2788,9 +2919,20 @@ Return ONLY a valid JSON object with NO MARKDOWN, NO EXPLANATION, matching this 
         const pdfData = await pdfParse(dataBuffer);
         pdfText = pdfData.text || '';
       } catch (e) {}
+    } else if (['.png', '.jpg', '.jpeg'].includes(ext)) {
+      try {
+        const Tesseract = require('tesseract.js');
+        const ocrResult = await Tesseract.recognize(fullPath, 'eng');
+        pdfText = ocrResult.data.text || '';
+      } catch (ocrErr) {
+        console.warn('Tesseract OCR failed:', ocrErr.message);
+      }
     }
 
-    let cleanTitle = req.file.originalname
+    // Smart Title Extraction from PDF text or cleaned filename
+    const pdfTitleMatch = pdfText.match(/(?:for participating in|for attending|for completing|successfully completed|certificate of completion in|training programme on|workshop on|fdp on)\s+([^\n\r.]+)/i);
+    
+    let cleanTitle = pdfTitleMatch ? pdfTitleMatch[1].trim() : req.file.originalname
       .replace(/\.[^/.]+$/, '')
       .replace(/[-_]/g, ' ')
       .replace(/\b(certificate|cert|pdf|jpg|jpeg|png)\b/gi, '')
@@ -2798,25 +2940,39 @@ Return ONLY a valid JSON object with NO MARKDOWN, NO EXPLANATION, matching this 
 
     cleanTitle = cleanTitle ? cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1) : 'Faculty Development Programme / Certification';
 
-    // Infer certificate type from title/filename
+    // Infer certificate type & level from title/text
+    const fullTextLower = (cleanTitle + ' ' + pdfText).toLowerCase();
     let certType = 'FDP';
-    const lowerTitle = cleanTitle.toLowerCase();
-    if (lowerTitle.includes('conference') || lowerTitle.includes('paper') || lowerTitle.includes('ieee') || lowerTitle.includes('indicon')) {
+    let level = 'National';
+
+    if (fullTextLower.includes('international')) level = 'International';
+    else if (fullTextLower.includes('state') || fullTextLower.includes('university')) level = 'State';
+
+    if (fullTextLower.includes('conference') || fullTextLower.includes('paper') || fullTextLower.includes('ieee') || fullTextLower.includes('indicon') || fullTextLower.includes('proceedings')) {
       certType = 'Conference';
-    } else if (lowerTitle.includes('workshop') || lowerTitle.includes('seminar')) {
+    } else if (fullTextLower.includes('workshop') || fullTextLower.includes('seminar') || fullTextLower.includes('symposium')) {
       certType = 'Workshop';
-    } else if (lowerTitle.includes('course') || lowerTitle.includes('nptel') || lowerTitle.includes('verilog') || lowerTitle.includes('training')) {
+    } else if (fullTextLower.includes('course') || fullTextLower.includes('nptel') || fullTextLower.includes('coursera') || fullTextLower.includes('training')) {
       certType = 'Course';
+    } else if (fullTextLower.includes('award') || fullTextLower.includes('honour') || fullTextLower.includes('appreciation')) {
+      certType = 'Award';
     }
 
-    // Pattern matches from PDF text
-    const nameMatch = pdfText.match(/(?:presented to|awarded to|certify that|granted to)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/i);
-    const dateMatch = pdfText.match(/\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{2}[\/\.-]\d{2}[\/\.-]\d{4})\b/i);
+    // Pattern matches from PDF text (supports ALL-CAPS names, dates, and organizations)
+    const nameMatch = pdfText.match(/(?:presented to|awarded to|certify that|granted to|this is to certify that)\s+([A-Za-z]+(?:\s+[A-Za-z]+)+)/i);
+    const dateMatch = pdfText.match(/\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{2}[\/\.-]\d{2}[\/\.-]\d{4}|\d{4}-\d{2}-\d{2})\b/i);
     const orgMatch = pdfText.match(/(?:organized by|conducted by|issued by|college of|institute of|university|ieee|nptel|aicte)\s+([^\n\r]+)/i);
+    const durationMatch = pdfText.match(/\b(?:\d+\s*(?:day|week|month|hour|hr)s?)\b/i);
 
     const recipientName = nameMatch ? nameMatch[1].trim() : null;
     const dateStr = dateMatch ? dateMatch[0] : null;
-    const organizedBy = orgMatch ? orgMatch[0].trim() : 'Academic Institution';
+    const organizedBy = orgMatch ? orgMatch[0].trim() : 'Academic Institution / Organization';
+    const durationStr = durationMatch ? durationMatch[0] : '1 Week';
+
+    let suggestedScore = 10;
+    if (level === 'International') suggestedScore = 15;
+    else if (certType === 'Award') suggestedScore = 20;
+    else if (certType === 'Workshop' || level === 'State') suggestedScore = 5;
 
     return res.json({
       success: true,
@@ -2825,14 +2981,14 @@ Return ONLY a valid JSON object with NO MARKDOWN, NO EXPLANATION, matching this 
         organizedBy,
         recipientName,
         date: dateStr,
-        duration: '1 Week (40 Hours)',
-        level: 'National',
+        duration: durationStr,
+        level,
         certificateType: certType,
-        suggestedScore: certType === 'Conference' ? 15 : 10,
+        suggestedScore,
         filepath,
         filename: req.file.originalname,
         parsedByAI: false,
-        confidence: '80% (Smart Local OCR Parser)'
+        confidence: pdfText ? '90% (Local Text OCR Parser)' : '75% (Filename Metadata Parser)'
       }
     });
 
@@ -3098,15 +3254,23 @@ app.get('/api/ai/conferences', requireRole('FACULTY'), async (req, res) => {
 });
 
 // Serve the built React client SPA static files
+app.use('/faculty/appraisal/assets', express.static(path.join(__dirname, 'public', 'appraisal', 'assets')));
 app.use('/faculty/appraisal', express.static(path.join(__dirname, 'public', 'appraisal')));
 
-// Serves the index.html for any /faculty/appraisal/* routes to allow client-side React routing
-app.get('/faculty/appraisal/{*path}', requireRole('FACULTY'), (req, res) => {
+// Serves index.html for any /faculty/appraisal/* SPA routes (excluding static assets)
+app.get(/^\/faculty\/appraisal(\/.*)?$/, requireRole('FACULTY'), (req, res, next) => {
+  if (req.path.includes('/assets/') || req.path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|json)$/)) {
+    return res.status(404).send('Asset not found');
+  }
   res.sendFile(path.join(__dirname, 'public', 'appraisal', 'index.html'));
 });
 
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+// Start server if run directly (local development)
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
