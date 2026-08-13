@@ -27,11 +27,15 @@ function ProtectedRoute({ children }) {
     }
 
     let isMounted = true;
-    fetch(`${API_BASE}/api/appraisal/summary`, { credentials: 'include' })
+    const token = localStorage.getItem('fmm_token');
+    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+    fetch(`${API_BASE}/api/appraisal/summary`, { credentials: 'include', headers })
       .then(res => {
         if (res.ok) return res.json();
         throw new Error('Not authenticated');
       })
+
       .then(data => {
         if (isMounted) {
           if (data && data.user) {

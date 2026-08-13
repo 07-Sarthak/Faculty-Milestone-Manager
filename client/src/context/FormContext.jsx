@@ -12,6 +12,15 @@ const API = axios.create({
   withCredentials: true
 });
 
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem('fmm_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+
 export const useForm = () => useContext(FormContext);
 
 export function FormProvider({ children }) {
