@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
@@ -9,17 +10,66 @@ import PartDForm from './pages/forms/PartDForm';
 import PartEForm from './pages/forms/PartEForm';
 import { FormProvider } from './context/FormContext';
 import { ToastProvider } from './context/ToastContext';
+import { API_BASE } from './api/config';
 
 // Use empty string / root basename in production so app renders at domain root
 const routerBasename = import.meta.env.VITE_ROUTER_BASENAME ?? (import.meta.env.DEV ? '/faculty/appraisal' : '');
 
 function ProtectedRoute({ children }) {
-  const user = localStorage.getItem('fmm_user');
-  if (!user) {
+
+  const [checking, setChecking] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('fmm_user'));
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      setChecking(false);
+      return;
+    }
+
+    let isMounted = true;
+    fetch(`${API_BASE}/api/appraisal/summary`, { credentials: 'include' })
+      .then(res => {
+        if (res.ok) return res.json();
+        throw new Error('Not authenticated');
+      })
+      .then(data => {
+        if (isMounted) {
+          if (data && data.user) {
+            localStorage.setItem('fmm_user', JSON.stringify({ email: data.user.email, role: data.user.role }));
+            setIsAuthenticated(true);
+          } else {
+            setIsAuthenticated(false);
+          }
+        }
+      })
+      .catch(() => {
+        if (isMounted) setIsAuthenticated(false);
+      })
+      .finally(() => {
+        if (isMounted) setChecking(false);
+      });
+
+    return () => { isMounted = false; };
+  }, [isAuthenticated]);
+
+  if (checking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white font-sans">
+        <div className="flex items-center gap-3 bg-slate-800 px-6 py-4 rounded-2xl border border-slate-700 shadow-xl">
+          <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+          <span className="text-sm font-semibold tracking-wide">Authenticating session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
+
   return children;
 }
+
 
 function App() {
   return (

@@ -246,16 +246,10 @@ const requireRole = (role) => (req, res, next) => {
 
 // --- Authentication Routes ---
 
-app.get('/', (req, res) => {
-  res.redirect('/login');
+app.get(['/', '/login'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'appraisal', 'index.html'));
 });
 
-app.get('/login', (req, res) => {
-  res.render('login', {
-    error: req.query.error || null,
-    success: req.query.success || null
-  });
-});
 
 // POST /login and POST /api/login — email + password + role login (HTML form or JSON API)
 app.post(['/login', '/api/login'], async (req, res) => {
