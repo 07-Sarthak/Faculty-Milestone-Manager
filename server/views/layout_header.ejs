@@ -18,31 +18,33 @@
     
     <style>
         :root {
-            --primary-red: #e63946;
-            --primary-red-hover: #d90429;
-            --secondary-red: #ef233c;
-            --bg-body: #fdfdfd;
+            --primary-navy: #0a2540;
+            --primary-navy-hover: #031b33;
+            --secondary-navy: #0d3b66;
+            --accent-gold: #d4af37;
+            --bg-body: #eef4f8;
             --card-bg: #ffffff;
             
             /* Overriding Bootstrap Primary */
-            --bs-primary: var(--primary-red);
-            --bs-primary-rgb: 230, 57, 70;
+            --bs-primary: #0a2540;
+            --bs-primary-rgb: 10, 37, 64;
             --bs-body-font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
         body { 
-            background-color: var(--bg-body);
+            background: linear-gradient(180deg, #eef4f8 0%, #e6eff5 50%, #dbe7f0 100%);
             font-family: var(--bs-body-font-family) !important;
-            color: #2b2b2b;
+            color: #1e293b;
+            min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
 
         .main-container { margin-top: 40px; margin-bottom: 60px; }
 
-        /* Sleek Dark-Red Gradient Navbar matching Login Page */
+        /* Sleek Deep Ocean Navy Navbar matching Reference Image */
         .navbar {
-            background: linear-gradient(135deg, #020617 0%, #450a0a 60%, #0f172a 100%) !important;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            background: linear-gradient(135deg, #031b33 0%, #0a2540 50%, #0d3b66 100%) !important;
+            box-shadow: 0 8px 25px rgba(3, 27, 51, 0.3);
             padding: 0.85rem 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
@@ -62,25 +64,25 @@
         }
 
         .nav-link:hover {
-            color: var(--primary-red) !important;
+            color: #3b82f6 !important;
             opacity: 1;
-            background-color: rgba(230, 57, 70, 0.05);
+            background-color: rgba(59, 130, 246, 0.05);
             transform: translateY(-1px);
         }
 
-        /* Glassmorphism/Premium Cards matching Login Page rounded-3xl */
+        /* Glassmorphism/Premium Cards matching reference rounded-2xl */
         .card {
             background-color: var(--card-bg);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            border-radius: 24px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(10, 37, 64, 0.04);
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
         
         .card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 15px 35px rgba(230, 57, 70, 0.08);
-            border-color: rgba(230, 57, 70, 0.2);
+            box-shadow: 0 15px 35px rgba(10, 37, 64, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
         }
 
         .card-header {
@@ -99,35 +101,35 @@
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, var(--primary-red), var(--secondary-red));
+            background: linear-gradient(135deg, #0a2540, #0d3b66);
             border: none;
             color: #ffffff;
-            box-shadow: 0 4px 14px rgba(230, 57, 70, 0.3);
+            box-shadow: 0 4px 14px rgba(10, 37, 64, 0.3);
         }
 
         .btn-primary:hover, .btn-primary:focus {
-            background: linear-gradient(135deg, var(--secondary-red), var(--primary-red-hover));
-            box-shadow: 0 6px 18px rgba(230, 57, 70, 0.4);
+            background: linear-gradient(135deg, #031b33, #0a2540);
+            box-shadow: 0 6px 18px rgba(10, 37, 64, 0.4);
             transform: translateY(-1px);
         }
 
 
         .btn-outline-primary {
-            color: var(--primary-red);
-            border: 2px solid var(--primary-red);
+            color: #0a2540;
+            border: 2px solid #0a2540;
             background: transparent;
         }
 
         .btn-outline-primary:hover {
-            background-color: var(--primary-red);
-            border-color: var(--primary-red);
+            background-color: #0a2540;
+            border-color: #0a2540;
             color: #fff;
             transform: translateY(-1px);
         }
 
         /* Text Utilities */
         .text-primary {
-            color: var(--primary-red) !important;
+            color: #0a2540 !important;
         }
         
         h2, h4, h5 {
@@ -137,39 +139,39 @@
 
         /* Form Styling */
         .form-control, .form-select {
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
             padding: 0.75rem 1rem;
             font-size: 0.95rem;
             transition: border-color 0.2s, box-shadow 0.2s;
-            background-color: #fafafa;
+            background-color: #f8fafc;
         }
 
         .form-control:focus, .form-select:focus {
-            border-color: var(--primary-red);
-            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.1);
+            border-color: #0a2540;
+            box-shadow: 0 0 0 4px rgba(10, 37, 64, 0.1);
             background-color: #ffffff;
         }
         
         .form-label {
             font-weight: 600;
-            color: #4a5568;
+            color: #334155;
             font-size: 0.9rem;
             margin-bottom: 0.4rem;
         }
 
         /* Tables */
         .table-responsive {
-            border-radius: 0 0 16px 16px;
+            border-radius: 0 0 20px 20px;
         }
         
         .table-light {
-            background-color: #f7fafc;
+            background-color: #f1f5f9;
         }
         
         .table th {
             font-weight: 600;
-            color: #4a5568;
+            color: #475569;
             border-bottom-width: 2px;
             text-transform: uppercase;
             font-size: 0.8rem;
@@ -178,58 +180,53 @@
         
         .table td {
             vertical-align: middle;
-            color: #2d3748;
+            color: #1e293b;
         }
 
-        /* Miscellaneous Elements */
-        .badge.bg-success {
-            background-color: #10b981 !important;
-            padding: 0.5em 0.8em;
-            border-radius: 6px;
-            font-weight: 600;
-        }
-        
-        .badge.bg-warning {
-            background-color: #f59e0b !important;
-            color: #ffffff !important;
-            padding: 0.5em 0.8em;
-            border-radius: 6px;
-            font-weight: 600;
+        /* Gold Pill Badges */
+        .badge-gold {
+            background-color: rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            color: #856404;
+            font-weight: 700;
+            border-radius: 50rem;
+            padding: 0.35em 0.8em;
         }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark bg-primary">
+    <nav class="navbar navbar-dark">
         <div class="container-fluid align-items-center">
             <div class="d-flex align-items-center">
-                <button class="btn btn-primary shadow-none border-0 me-3 px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuOffcanvas" aria-controls="menuOffcanvas">
+                <button class="btn btn-link text-white shadow-none border-0 me-3 px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuOffcanvas" aria-controls="menuOffcanvas">
                     <span class="text-white" style="font-size: 1.8rem; line-height: 1;">&#9776;</span>
                 </button>
                 <% if (user) { %>
-                    <a class="navbar-brand" href="<%= user.role === 'ADMIN' ? '/admin/dashboard' : '/faculty/appraisal/dashboard' %>">
-                        <i class="bi bi-mortarboard-fill me-2"></i>Faculty Milestone Manager
+                    <a class="navbar-brand text-white d-flex align-items-center" href="<%= user.role === 'ADMIN' ? '/admin/dashboard' : '/faculty/appraisal/dashboard' %>">
+                        <span class="p-1 me-2 rounded bg-primary-subtle text-primary"><i class="bi bi-mortarboard-fill"></i></span>Faculty Milestone Manager
                     </a>
                 <% } else { %>
-                    <a class="navbar-brand" href="/">
-                        <i class="bi bi-mortarboard-fill me-2"></i>Faculty Milestone Manager
+                    <a class="navbar-brand text-white d-flex align-items-center" href="/">
+                        <span class="p-1 me-2 rounded bg-primary-subtle text-primary"><i class="bi bi-mortarboard-fill"></i></span>Faculty Milestone Manager
                     </a>
                 <% } %>
             </div>
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center gap-3">
                 <% if (user) { %>
-                    <span class="text-white-50 small font-monospace me-3 d-none d-md-inline"><i class="bi bi-person-circle me-1"></i><%= user.email %></span>
-                    <a class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold shadow-sm" href="/logout">Logout</a>
+                    <span class="badge-gold small d-none d-md-inline-flex align-items-center"><i class="bi bi-check-circle-fill me-1 text-warning"></i>Active Session</span>
+                    <span class="text-white-50 small font-semibold me-2 d-none d-md-inline bg-white-10 px-3 py-1 rounded-pill border border-white-20"><i class="bi bi-person-circle me-1 text-info"></i><%= user.email %></span>
+                    <a class="btn btn-sm btn-light text-dark rounded-xl px-4 fw-bold shadow-sm" style="color: #0a2540 !important;" href="/logout"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
                 <% } else { %>
-                    <a class="btn btn-sm btn-light text-primary rounded-pill px-4 fw-bold shadow-sm" href="/login">Login</a>
+                    <a class="btn btn-sm btn-light text-dark rounded-xl px-4 fw-bold shadow-sm" style="color: #0a2540 !important;" href="/login">Login</a>
                 <% } %>
             </div>
         </div>
     </nav>
 
     <!-- Offcanvas Menu -->
-    <div class="offcanvas offcanvas-start shadow" tabindex="-1" id="menuOffcanvas" aria-labelledby="menuOffcanvasLabel" style="width: 260px;">
-        <div class="offcanvas-header bg-primary text-white py-4 d-flex align-items-center">
-            <h5 class="offcanvas-title fw-bold m-0" id="menuOffcanvasLabel"><i class="bi bi-list me-2"></i>Navigation</h5>
+    <div class="offcanvas offcanvas-start shadow" tabindex="-1" id="menuOffcanvas" aria-labelledby="menuOffcanvasLabel" style="width: 270px; background-color: #0a2540; color: white;">
+        <div class="offcanvas-header text-white py-4 d-flex align-items-center border-bottom border-blue-900" style="background: linear-gradient(135deg, #031b33 0%, #0a2540 100%);">
+            <h5 class="offcanvas-title fw-bold m-0" id="menuOffcanvasLabel"><i class="bi bi-list me-2 text-info"></i>Navigation</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body p-0 pt-2">
@@ -237,7 +234,6 @@
                 <% if (user) { %>
                     <% if (user.role === 'FACULTY') { %>
                         <li class="nav-item">
-                            <a class="nav-link text-dark px-4 py-3 border-bottom fs-6 fw-semibold transition-all" href="/faculty/appraisal/dashboard"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark px-4 py-3 border-bottom d-flex justify-content-between align-items-center fs-6 fw-semibold" data-bs-toggle="collapse" href="#milestoneCollapse" role="button" aria-expanded="false" aria-controls="milestoneCollapse">

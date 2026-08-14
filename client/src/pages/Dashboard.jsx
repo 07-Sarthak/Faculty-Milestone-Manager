@@ -122,8 +122,8 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto py-4 px-2">
-      {/* Top Banner with radial progress matching Login page theme */}
-      <div className="bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 rounded-3xl shadow-2xl border border-white/10 text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+      {/* Top Banner matching reference image: deep ocean blue to burgundy glow */}
+      <div className="bg-gradient-to-r from-[#031b33] via-[#0f2d4a] to-[#4a121a] rounded-3xl shadow-2xl shadow-blue-950/40 border border-white/20 text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
         <div className="absolute right-0 bottom-0 top-0 opacity-10 pointer-events-none">
           <svg width="400" height="400" viewBox="0 0 100 100" fill="currentColor">
             <circle cx="50" cy="50" r="40" stroke="white" strokeWidth="2" fill="none" />
@@ -132,12 +132,12 @@ export default function Dashboard() {
         </div>
 
         <div className="space-y-3.5 z-10 text-center md:text-left">
-          <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-semibold border border-white/10">
-            <Calendar size={14} className="text-red-400" />
+          <div className="inline-flex items-center space-x-2 bg-[#d4af37]/10 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-bold border border-[#d4af37]/60 text-[#fdf0a6] shadow-sm">
+            <Calendar size={14} className="text-[#d4af37]" />
             <span>Academic Year: {data.academicYear?.label || '2025-26'}</span>
           </div>
           
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
             Welcome, {data.profile?.name || 'Faculty Member'}!
           </h2>
           <p className="text-slate-300 max-w-lg text-sm md:text-base leading-relaxed">
@@ -145,15 +145,15 @@ export default function Dashboard() {
           </p>
         </div>
 
-        {/* Circular Progress Wheel */}
-        <div className="flex items-center space-x-4 bg-white/10 backdrop-blur-md p-4 rounded-2xl z-10 border border-white/10 shadow-lg">
+        {/* Circular Progress Wheel matching gold metallic reference image */}
+        <div className="flex items-center space-x-4 bg-white/10 backdrop-blur-md p-4 rounded-2xl z-10 border border-white/20 shadow-xl">
           <div className="relative flex items-center justify-center">
             <svg className="w-24 h-24 transform -rotate-90">
               <circle 
                 cx="48" 
                 cy="48" 
                 r="38" 
-                className="text-white/10" 
+                className="text-white/15" 
                 strokeWidth="8" 
                 stroke="currentColor" 
                 fill="transparent" 
@@ -162,7 +162,7 @@ export default function Dashboard() {
                 cx="48" 
                 cy="48" 
                 r="38" 
-                className="text-red-500 transition-all duration-700 ease-out" 
+                className="text-[#d4af37] transition-all duration-700 ease-out" 
                 strokeWidth="8" 
                 strokeDasharray={2 * Math.PI * 38} 
                 strokeDashoffset={2 * Math.PI * 38 * (1 - completionPct / 100)} 
@@ -174,14 +174,14 @@ export default function Dashboard() {
             <span className="absolute text-lg font-black text-white">{completionPct}%</span>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wider text-red-400 font-bold">Appraisal status</div>
+            <div className="text-xs uppercase tracking-wider text-[#d4af37] font-bold">Appraisal status</div>
             <div className="text-lg font-extrabold text-white">{completedCount} of 5 Completed</div>
           </div>
         </div>
       </div>
 
 
-      {/* Conference & FDP Suggestions — compact (collapsed) on dashboard */}
+      {/* Conference & FDP Suggestions */}
       <ConferenceSuggestions compact={true} />
 
       {/* Main Grid: Section Cards (Left) and Score Visuals (Right) */}
@@ -189,8 +189,8 @@ export default function Dashboard() {
         
         {/* Left Section: Navigable Appraisal Steps */}
         <div className="lg:col-span-2 space-y-4">
-          <h3 className="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
-            <Layers size={18} className="text-red-600" />
+          <h3 className="text-lg font-extrabold text-[#0a2540] dark:text-white flex items-center gap-2">
+            <Layers size={18} className="text-[#0d3b66]" />
             Appraisal Milestones
           </h3>
 
@@ -201,17 +201,17 @@ export default function Dashboard() {
                 <Link
                   key={section.key}
                   to={section.path}
-                  className="flex items-center justify-between p-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 hover:border-red-500 dark:hover:border-red-500 transition-all group"
+                  className="flex items-center justify-between p-4 bg-gradient-to-b from-white to-slate-50/90 rounded-2xl shadow-sm border border-slate-200/80 hover:border-blue-500/50 hover:shadow-md transition-all group"
                 >
                   <div className="flex items-start space-x-4">
-                    <div className={`p-3 rounded-lg bg-${section.color}-50 text-${section.color}-600 dark:bg-${section.color}-950/30 dark:text-${section.color}-400 mt-0.5`}>
+                    <div className="p-3 rounded-xl bg-blue-50 text-blue-800 border border-blue-100 mt-0.5 shadow-xs">
                       <IconComponent size={20} />
                     </div>
                     <div className="space-y-1">
-                      <h4 className="font-bold text-gray-900 dark:text-white group-hover:text-red-600 transition-colors">
+                      <h4 className="font-bold text-[#0a2540] group-hover:text-blue-600 transition-colors">
                         {section.label}
                       </h4>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                      <p className="text-xs text-slate-500 font-medium">
                         {section.description}
                       </p>
                     </div>
@@ -219,15 +219,15 @@ export default function Dashboard() {
 
                   <div className="flex items-center space-x-3">
                     {section.completed ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900">
-                        <CheckCircle size={12} className="mr-1" /> Complete
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#fff3cd] text-[#856404] border border-[#d4af37]/60 shadow-xs">
+                        <CheckCircle size={12} className="mr-1 text-[#d4af37]" /> Complete
                       </span>
                     ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-xs">
                         <AlertCircle size={12} className="mr-1" /> Pending
                       </span>
                     )}
-                    <ChevronRight size={18} className="text-gray-400 group-hover:text-red-500 transition-colors" />
+                    <ChevronRight size={18} className="text-slate-400 group-hover:text-blue-600 transition-colors" />
                   </div>
                 </Link>
               );
@@ -237,28 +237,27 @@ export default function Dashboard() {
 
         {/* Right Section: Interactive Charts and Stats */}
         <div className="space-y-6">
-
-
           {/* Quick Metrics Statistics */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 space-y-1">
-              <span className="text-2xs uppercase tracking-wider text-gray-500 font-bold">Courses Taught</span>
-              <div className="text-2xl font-black text-gray-900 dark:text-white">
+            <div className="bg-gradient-to-b from-white to-slate-50/90 p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-1">
+              <span className="text-xs uppercase tracking-wider text-slate-500 font-bold">Courses Taught</span>
+              <div className="text-3xl font-black text-[#0a2540]">
                 {data.teachingRecords?.length || 0}
               </div>
-              <p className="text-3xs text-gray-400">Total subjects logged</p>
+              <p className="text-xs text-slate-400 font-medium">Total subjects logged</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 space-y-1">
-              <span className="text-2xs uppercase tracking-wider text-gray-500 font-bold">Research Contributions</span>
-              <div className="text-2xl font-black text-gray-900 dark:text-white">
+            <div className="bg-gradient-to-b from-white to-slate-50/90 p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-1">
+              <span className="text-xs uppercase tracking-wider text-slate-500 font-bold">Research Contributions</span>
+              <div className="text-3xl font-black text-[#0a2540]">
                 {publicationsCount}
               </div>
-              <p className="text-3xs text-gray-400">Journals, books & patents</p>
+              <p className="text-xs text-slate-400 font-medium">Journals, books & patents</p>
             </div>
           </div>
         </div>
 
       </div>
     </div>
+
   );
 }
