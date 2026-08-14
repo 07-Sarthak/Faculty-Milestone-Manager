@@ -12,8 +12,18 @@ import { FormProvider } from './context/FormContext';
 import { ToastProvider } from './context/ToastContext';
 import { API_BASE } from './api/config';
 
-// Use empty string / root basename in production so app renders at domain root
-const routerBasename = import.meta.env.VITE_ROUTER_BASENAME ?? (import.meta.env.DEV ? '/faculty/appraisal' : '');
+// Support both /faculty/appraisal prefix (EJS/Express integration) and root path
+const getBasename = () => {
+  if (import.meta.env.VITE_ROUTER_BASENAME !== undefined) {
+    return import.meta.env.VITE_ROUTER_BASENAME;
+  }
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/faculty/appraisal')) {
+    return '/faculty/appraisal';
+  }
+  return '';
+};
+const routerBasename = getBasename();
+
 
 function ProtectedRoute({ children }) {
   const [checking, setChecking] = useState(true);
