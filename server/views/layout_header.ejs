@@ -192,6 +192,51 @@
             border-radius: 50rem;
             padding: 0.35em 0.8em;
         }
+
+        /* Offcanvas Sidebar Menu matching Faculty Portal Navigation */
+        .sidebar-menu-category {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #93c5fd;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 1rem 1.25rem 0.5rem;
+        }
+
+        .offcanvas-nav-link {
+            color: #f1f5f9 !important;
+            font-weight: 700 !important;
+            font-size: 0.95rem;
+            padding: 0.75rem 1.25rem !important;
+            margin: 0.25rem 0.75rem;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+
+        .offcanvas-nav-link i {
+            color: #60a5fa;
+            font-size: 1.15rem;
+            margin-right: 0.85rem;
+            transition: transform 0.2s;
+        }
+
+        .offcanvas-nav-link:hover {
+            background: rgba(30, 58, 138, 0.5) !important;
+            color: #ffffff !important;
+            border-color: rgba(147, 197, 253, 0.2);
+            transform: translateX(4px);
+        }
+
+        .offcanvas-nav-link.active {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            border-color: rgba(147, 197, 253, 0.4);
+        }
     </style>
 </head>
 <body>
@@ -224,46 +269,34 @@
     </nav>
 
     <!-- Offcanvas Menu -->
-    <div class="offcanvas offcanvas-start shadow" tabindex="-1" id="menuOffcanvas" aria-labelledby="menuOffcanvasLabel" style="width: 270px; background-color: #0a2540; color: white;">
+    <div class="offcanvas offcanvas-start shadow" tabindex="-1" id="menuOffcanvas" aria-labelledby="menuOffcanvasLabel" style="width: 280px; background-color: #0a2540; color: white;">
         <div class="offcanvas-header text-white py-4 d-flex align-items-center border-bottom border-blue-900" style="background: linear-gradient(135deg, #031b33 0%, #0a2540 100%);">
             <h5 class="offcanvas-title fw-bold m-0" id="menuOffcanvasLabel"><i class="bi bi-list me-2 text-info"></i>Navigation</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body p-0 pt-2">
+            <div class="sidebar-menu-category">Portal Sections</div>
             <ul class="nav flex-column w-100">
                 <% if (user) { %>
                     <% if (user.role === 'FACULTY') { %>
                         <li class="nav-item">
+                            <a class="offcanvas-nav-link" href="/faculty/appraisal/dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark px-4 py-3 border-bottom d-flex justify-content-between align-items-center fs-6 fw-semibold" data-bs-toggle="collapse" href="#milestoneCollapse" role="button" aria-expanded="false" aria-controls="milestoneCollapse">
-                                <span><i class="bi bi-flag-fill me-2 text-primary"></i>Milestones</span> <i class="bi bi-chevron-down small text-muted"></i>
-                            </a>
-                            <div class="collapse bg-light" id="milestoneCollapse">
-                                <ul class="nav flex-column ps-4 border-bottom">
-                                    <li class="nav-item"><a class="nav-link text-secondary py-2" style="font-size: 0.95rem;" href="/faculty/appraisal/part-a">Part A (General Info)</a></li>
-                                    <li class="nav-item"><a class="nav-link text-secondary py-2" style="font-size: 0.95rem;" href="/faculty/appraisal/part-b">Part B Category I</a></li>
-                                    <li class="nav-item"><a class="nav-link text-secondary py-2" style="font-size: 0.95rem;" href="/faculty/appraisal/part-c">Part B Category II</a></li>
-                                    <li class="nav-item"><a class="nav-link text-secondary py-2" style="font-size: 0.95rem;" href="/faculty/appraisal/part-d">Part B Category III</a></li>
-                                    <li class="nav-item"><a class="nav-link text-secondary py-2" style="font-size: 0.95rem;" href="/faculty/appraisal/part-e">Summary</a></li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark px-4 py-3 border-bottom fs-6 fw-semibold transition-all" href="/faculty/report"><i class="bi bi-file-earmark-pdf-fill me-2 text-primary"></i>Export Report</a>
+                            <a class="offcanvas-nav-link" href="/faculty/report"><i class="bi bi-file-earmark-pdf-fill"></i>Export Report</a>
                         </li>
                     <% } else if (user.role === 'ADMIN') { %>
                         <li class="nav-item">
-                            <a class="nav-link text-dark px-4 py-3 border-bottom fs-6 fw-semibold transition-all" href="/admin/dashboard"><i class="bi bi-graph-up me-2 text-primary"></i>Dashboard</a>
+                            <a class="offcanvas-nav-link" href="/admin/dashboard"><i class="bi bi-graph-up-arrow"></i>Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark px-4 py-3 border-bottom fs-6 fw-semibold transition-all" href="/admin/view-faculties"><i class="bi bi-eye-fill me-2 text-primary"></i>View Faculties</a>
+                            <a class="offcanvas-nav-link" href="/admin/view-faculties"><i class="bi bi-people-fill"></i>View Faculties</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark px-4 py-3 border-bottom fs-6 fw-semibold transition-all" href="/admin/manage-faculties"><i class="bi bi-people-fill me-2 text-primary"></i>Manage Faculties</a>
+                            <a class="offcanvas-nav-link" href="/admin/manage-faculties"><i class="bi bi-person-gear"></i>Manage Faculties</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark px-4 py-3 border-bottom fs-6 fw-semibold transition-all" href="/admin/academic-years"><i class="bi bi-calendar-range me-2 text-primary"></i>Academic Years</a>
+                            <a class="offcanvas-nav-link" href="/admin/academic-years"><i class="bi bi-calendar-range"></i>Academic Years</a>
                         </li>
                     <% } %>
                 <% } else { %>
@@ -273,3 +306,4 @@
         </div>
     </div>
     <div class="container main-container">
+
