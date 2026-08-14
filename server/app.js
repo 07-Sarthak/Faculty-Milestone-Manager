@@ -327,27 +327,33 @@ app.post(['/login', '/api/login'], async (req, res) => {
 });
 
 
-// POST /register — new faculty self-registration via standard HTML form
-app.post('/register', async (req, res) => {
+// POST /register and POST /api/register — new faculty self-registration (JSON API or HTML form)
+app.post(['/register', '/api/register'], async (req, res) => {
   const { name: rawName, email: rawEmail, password } = req.body;
   const email = rawEmail ? rawEmail.toLowerCase().trim() : '';
   const name  = rawName  ? rawName.trim() : '';
 
+  const isJson = req.path.startsWith('/api/') || (req.headers.accept && req.headers.accept.includes('application/json')) || (req.headers['content-type'] && req.headers['content-type'].includes('application/json'));
+
   if (!name || !email || !password) {
+    if (isJson) return res.status(400).json({ success: false, error: 'All fields are required.' });
     return res.redirect('/login?tab=register&error=' + encodeURIComponent('All fields are required.'));
   }
 
   if (!email.endsWith('@somaiya.edu')) {
+    if (isJson) return res.status(400).json({ success: false, error: 'Registration is restricted to @somaiya.edu accounts only.' });
     return res.redirect('/login?tab=register&error=' + encodeURIComponent('Registration is restricted to @somaiya.edu accounts only.'));
   }
 
   if (password.length < 6) {
+    if (isJson) return res.status(400).json({ success: false, error: 'Password must be at least 6 characters.' });
     return res.redirect('/login?tab=register&error=' + encodeURIComponent('Password must be at least 6 characters.'));
   }
 
   try {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
+      if (isJson) return res.status(400).json({ success: false, error: 'An account with this email already exists.' });
       return res.redirect('/login?tab=register&error=' + encodeURIComponent('An account with this email already exists.'));
     }
 
@@ -370,12 +376,18 @@ app.post('/register', async (req, res) => {
       }
     });
 
+    if (isJson) {
+      return res.json({ success: true, message: 'Faculty account created successfully! Please sign in.' });
+    }
+
     return res.redirect('/login?success=' + encodeURIComponent('Account created successfully! Please login.'));
   } catch (err) {
     console.error(err);
+    if (isJson) return res.status(500).json({ success: false, error: 'Server error during registration.' });
     return res.redirect('/login?tab=register&error=' + encodeURIComponent('Server error during registration.'));
   }
 });
+
 
 
 
