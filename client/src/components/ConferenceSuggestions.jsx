@@ -148,7 +148,7 @@ export default function ConferenceSuggestions({ compact = false, onApplyClick })
   const openCount = conferences.length;
 
   return (
-    <div className="bg-gradient-to-r from-[#031b33] via-[#0a2847] to-[#0f3c66] border border-blue-400/20 rounded-2xl shadow-xl overflow-hidden font-sans text-white">
+    <div className="bg-gradient-to-r from-[#2b0004] via-[#5c0612] to-[#730d19] border border-red-400/20 rounded-2xl shadow-xl overflow-hidden font-sans text-white">
 
       {/* ── Header ── */}
       <button
@@ -157,7 +157,7 @@ export default function ConferenceSuggestions({ compact = false, onApplyClick })
         onClick={() => setExpanded(e => !e)}
       >
         <div className="flex items-center gap-3.5">
-          <div className="p-2.5 bg-blue-600/30 text-blue-300 border border-blue-400/30 rounded-xl shadow-md">
+          <div className="p-2.5 bg-red-600/30 text-red-200 border border-red-400/30 rounded-xl shadow-md">
             <Globe size={20} />
           </div>
           <div>
@@ -167,7 +167,7 @@ export default function ConferenceSuggestions({ compact = false, onApplyClick })
                 {openCount} Open Now
               </span>
             </h4>
-            <p className="text-blue-200/80 text-xs mt-0.5 font-medium">
+            <p className="text-rose-200/80 text-xs mt-0.5 font-medium">
               Real IEEE &amp; AICTE conferences with official website links — click to apply
             </p>
           </div>
@@ -176,6 +176,7 @@ export default function ConferenceSuggestions({ compact = false, onApplyClick })
           {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </div>
       </button>
+
 
 
 

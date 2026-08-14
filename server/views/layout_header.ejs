@@ -18,21 +18,21 @@
     
     <style>
         :root {
-            --primary-navy: #0a2540;
-            --primary-navy-hover: #031b33;
-            --secondary-navy: #0d3b66;
+            --primary-red: #e63946;
+            --primary-red-hover: #d90429;
+            --secondary-red: #800f1d;
             --accent-gold: #d4af37;
-            --bg-body: #eef4f8;
+            --bg-body: #fff5f5;
             --card-bg: #ffffff;
             
             /* Overriding Bootstrap Primary */
-            --bs-primary: #0a2540;
-            --bs-primary-rgb: 10, 37, 64;
+            --bs-primary: #e63946;
+            --bs-primary-rgb: 230, 57, 70;
             --bs-body-font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
         body { 
-            background: linear-gradient(180deg, #eef4f8 0%, #e6eff5 50%, #dbe7f0 100%);
+            background: linear-gradient(180deg, #fff5f5 0%, #ffeef0 50%, #fce8eb 100%);
             font-family: var(--bs-body-font-family) !important;
             color: #1e293b;
             min-height: 100vh;
@@ -41,10 +41,10 @@
 
         .main-container { margin-top: 40px; margin-bottom: 60px; }
 
-        /* Sleek Deep Ocean Navy Navbar matching Reference Image */
+        /* Sleek Crimson Ruby Red Navbar */
         .navbar {
-            background: linear-gradient(135deg, #031b33 0%, #0a2540 50%, #0d3b66 100%) !important;
-            box-shadow: 0 8px 25px rgba(3, 27, 51, 0.3);
+            background: linear-gradient(135deg, #2b0004 0%, #5c0612 50%, #800f1d 100%) !important;
+            box-shadow: 0 8px 25px rgba(92, 6, 18, 0.35);
             padding: 0.85rem 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
@@ -64,25 +64,25 @@
         }
 
         .nav-link:hover {
-            color: #3b82f6 !important;
+            color: #f87171 !important;
             opacity: 1;
-            background-color: rgba(59, 130, 246, 0.05);
+            background-color: rgba(248, 113, 113, 0.05);
             transform: translateY(-1px);
         }
 
-        /* Glassmorphism/Premium Cards matching reference rounded-2xl */
+        /* Glassmorphism/Premium Cards */
         .card {
             background-color: var(--card-bg);
-            border: 1px solid rgba(226, 232, 240, 0.9);
+            border: 1px solid rgba(254, 205, 211, 0.8);
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(10, 37, 64, 0.04);
+            box-shadow: 0 10px 30px rgba(92, 6, 18, 0.04);
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
         
         .card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 15px 35px rgba(10, 37, 64, 0.1);
-            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 15px 35px rgba(92, 6, 18, 0.1);
+            border-color: rgba(230, 57, 70, 0.3);
         }
 
         .card-header {
@@ -101,35 +101,34 @@
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #0a2540, #0d3b66);
+            background: linear-gradient(135deg, #9e1224, #e63946);
             border: none;
             color: #ffffff;
-            box-shadow: 0 4px 14px rgba(10, 37, 64, 0.3);
+            box-shadow: 0 4px 14px rgba(230, 57, 70, 0.35);
         }
 
         .btn-primary:hover, .btn-primary:focus {
-            background: linear-gradient(135deg, #031b33, #0a2540);
-            box-shadow: 0 6px 18px rgba(10, 37, 64, 0.4);
+            background: linear-gradient(135deg, #5c0612, #9e1224);
+            box-shadow: 0 6px 18px rgba(230, 57, 70, 0.45);
             transform: translateY(-1px);
         }
 
-
         .btn-outline-primary {
-            color: #0a2540;
-            border: 2px solid #0a2540;
+            color: #e63946;
+            border: 2px solid #e63946;
             background: transparent;
         }
 
         .btn-outline-primary:hover {
-            background-color: #0a2540;
-            border-color: #0a2540;
+            background-color: #e63946;
+            border-color: #e63946;
             color: #fff;
             transform: translateY(-1px);
         }
 
         /* Text Utilities */
         .text-primary {
-            color: #0a2540 !important;
+            color: #e63946 !important;
         }
         
         h2, h4, h5 {
@@ -140,22 +139,22 @@
         /* Form Styling */
         .form-control, .form-select {
             border-radius: 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #fca5a5;
             padding: 0.75rem 1rem;
             font-size: 0.95rem;
             transition: border-color 0.2s, box-shadow 0.2s;
-            background-color: #f8fafc;
+            background-color: #fff1f2;
         }
 
         .form-control:focus, .form-select:focus {
-            border-color: #0a2540;
-            box-shadow: 0 0 0 4px rgba(10, 37, 64, 0.1);
+            border-color: #e63946;
+            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.15);
             background-color: #ffffff;
         }
         
         .form-label {
             font-weight: 600;
-            color: #334155;
+            color: #475569;
             font-size: 0.9rem;
             margin-bottom: 0.4rem;
         }
@@ -166,7 +165,7 @@
         }
         
         .table-light {
-            background-color: #f1f5f9;
+            background-color: #fff1f2;
         }
         
         .table th {
@@ -193,18 +192,18 @@
             padding: 0.35em 0.8em;
         }
 
-        /* Offcanvas Sidebar Menu matching Faculty Portal Navigation */
+        /* Offcanvas Sidebar Menu matching Crimson Red System */
         .sidebar-menu-category {
             font-size: 0.75rem;
             font-weight: 800;
-            color: #93c5fd;
+            color: #fca5a5;
             text-transform: uppercase;
             letter-spacing: 1px;
             padding: 1rem 1.25rem 0.5rem;
         }
 
         .offcanvas-nav-link {
-            color: #f1f5f9 !important;
+            color: #ffffff !important;
             font-weight: 700 !important;
             font-size: 0.95rem;
             padding: 0.75rem 1.25rem !important;
@@ -218,24 +217,24 @@
         }
 
         .offcanvas-nav-link i {
-            color: #60a5fa;
+            color: #f87171;
             font-size: 1.15rem;
             margin-right: 0.85rem;
             transition: transform 0.2s;
         }
 
         .offcanvas-nav-link:hover {
-            background: rgba(30, 58, 138, 0.5) !important;
+            background: rgba(230, 57, 70, 0.25) !important;
             color: #ffffff !important;
-            border-color: rgba(147, 197, 253, 0.2);
+            border-color: rgba(248, 113, 113, 0.3);
             transform: translateX(4px);
         }
 
         .offcanvas-nav-link.active {
-            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+            background: linear-gradient(135deg, #e63946 0%, #d90429 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-            border-color: rgba(147, 197, 253, 0.4);
+            box-shadow: 0 4px 14px rgba(230, 57, 70, 0.4);
+            border-color: rgba(254, 205, 211, 0.4);
         }
     </style>
 </head>
@@ -248,32 +247,33 @@
                 </button>
                 <% if (user) { %>
                     <a class="navbar-brand text-white d-flex align-items-center" href="<%= user.role === 'ADMIN' ? '/admin/dashboard' : '/faculty/appraisal/dashboard' %>">
-                        <span class="p-1 me-2 rounded bg-primary-subtle text-primary"><i class="bi bi-mortarboard-fill"></i></span>Faculty Milestone Manager
+                        <span class="p-1 me-2 rounded bg-white text-danger"><i class="bi bi-mortarboard-fill"></i></span>Faculty Milestone Manager
                     </a>
                 <% } else { %>
                     <a class="navbar-brand text-white d-flex align-items-center" href="/">
-                        <span class="p-1 me-2 rounded bg-primary-subtle text-primary"><i class="bi bi-mortarboard-fill"></i></span>Faculty Milestone Manager
+                        <span class="p-1 me-2 rounded bg-white text-danger"><i class="bi bi-mortarboard-fill"></i></span>Faculty Milestone Manager
                     </a>
                 <% } %>
             </div>
             <div class="d-flex align-items-center gap-3">
                 <% if (user) { %>
                     <span class="badge-gold small d-none d-md-inline-flex align-items-center"><i class="bi bi-check-circle-fill me-1 text-warning"></i>Active Session</span>
-                    <span class="text-white-50 small font-semibold me-2 d-none d-md-inline bg-white-10 px-3 py-1 rounded-pill border border-white-20"><i class="bi bi-person-circle me-1 text-info"></i><%= user.email %></span>
-                    <a class="btn btn-sm btn-light text-dark rounded-xl px-4 fw-bold shadow-sm" style="color: #0a2540 !important;" href="/logout"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+                    <span class="text-white-50 small font-semibold me-2 d-none d-md-inline bg-white-10 px-3 py-1 rounded-pill border border-white-20"><i class="bi bi-person-circle me-1 text-danger-light"></i><%= user.email %></span>
+                    <a class="btn btn-sm btn-light text-danger rounded-xl px-4 fw-bold shadow-sm" style="color: #800f1d !important;" href="/logout"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
                 <% } else { %>
-                    <a class="btn btn-sm btn-light text-dark rounded-xl px-4 fw-bold shadow-sm" style="color: #0a2540 !important;" href="/login">Login</a>
+                    <a class="btn btn-sm btn-light text-danger rounded-xl px-4 fw-bold shadow-sm" style="color: #800f1d !important;" href="/login">Login</a>
                 <% } %>
             </div>
         </div>
     </nav>
 
     <!-- Offcanvas Menu -->
-    <div class="offcanvas offcanvas-start shadow" tabindex="-1" id="menuOffcanvas" aria-labelledby="menuOffcanvasLabel" style="width: 280px; background-color: #0a2540; color: white;">
-        <div class="offcanvas-header text-white py-4 d-flex align-items-center border-bottom border-blue-900" style="background: linear-gradient(135deg, #031b33 0%, #0a2540 100%);">
-            <h5 class="offcanvas-title fw-bold m-0" id="menuOffcanvasLabel"><i class="bi bi-list me-2 text-info"></i>Navigation</h5>
+    <div class="offcanvas offcanvas-start shadow" tabindex="-1" id="menuOffcanvas" aria-labelledby="menuOffcanvasLabel" style="width: 280px; background-color: #3b040a; color: white;">
+        <div class="offcanvas-header text-white py-4 d-flex align-items-center border-bottom border-danger-subtle" style="background: linear-gradient(135deg, #2b0004 0%, #5c0612 100%);">
+            <h5 class="offcanvas-title fw-bold m-0" id="menuOffcanvasLabel"><i class="bi bi-list me-2 text-danger-light"></i>Navigation</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
+
         <div class="offcanvas-body p-0 pt-2">
             <div class="sidebar-menu-category">Portal Sections</div>
             <ul class="nav flex-column w-100">

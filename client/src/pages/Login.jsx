@@ -140,15 +140,15 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#031b33] via-[#0a2540] to-[#0d3b66] py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-md w-full space-y-6 bg-white/95 backdrop-blur-md dark:bg-slate-900 p-8 rounded-3xl shadow-2xl shadow-blue-950/60 border border-white/80">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#2b0004] via-[#5c0612] to-[#800f1d] py-12 px-4 sm:px-6 lg:px-8 font-sans">
+      <div className="max-w-md w-full space-y-6 bg-white/95 backdrop-blur-md dark:bg-slate-900 p-8 rounded-3xl shadow-2xl shadow-red-950/60 border border-white/80">
         
         {/* Header Branding */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0a2540] to-[#0d3b66] text-blue-300 border border-blue-400/30 mb-3 shadow-lg shadow-blue-900/40">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#e63946] to-[#d90429] text-white border border-red-400/30 mb-3 shadow-lg shadow-red-600/40">
             <GraduationCap size={36} />
           </div>
-          <h2 className="text-3xl font-extrabold text-[#0a2540] dark:text-white tracking-tight">
+          <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Faculty Milestone Manager
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 font-medium">
@@ -157,13 +157,13 @@ export default function Login() {
         </div>
 
         {/* Tab Selector Buttons */}
-        <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200/80">
+        <div className="flex bg-rose-50/80 dark:bg-slate-800 p-1.5 rounded-2xl border border-rose-100 dark:border-slate-700">
           <button
             type="button"
             onClick={() => { setActiveTab('login'); setLoginError(''); }}
             className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'login'
-                ? 'bg-white dark:bg-slate-900 text-[#0a2540] dark:text-white shadow-sm border border-slate-200/80'
+                ? 'bg-white dark:bg-slate-900 text-[#e63946] dark:text-white shadow-sm border border-slate-200/80'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
             }`}
           >
@@ -174,7 +174,7 @@ export default function Login() {
             onClick={() => { setActiveTab('register'); setRegError(''); setLoginSuccess(''); }}
             className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'register'
-                ? 'bg-white dark:bg-slate-900 text-[#0a2540] dark:text-white shadow-sm border border-slate-200/80'
+                ? 'bg-white dark:bg-slate-900 text-[#e63946] dark:text-white shadow-sm border border-slate-200/80'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
             }`}
           >
@@ -210,8 +210,8 @@ export default function Login() {
                   onClick={() => setRole('FACULTY')}
                   className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                     role === 'FACULTY'
-                      ? 'border-[#0a2540] bg-blue-50/80 text-[#0a2540] shadow-sm'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      ? 'border-[#e63946] bg-red-50 text-[#e63946] shadow-sm'
+                      : 'border-slate-200 text-slate-600 hover:bg-rose-50/50'
                   }`}
                 >
                   <User size={16} /> Faculty
@@ -221,8 +221,8 @@ export default function Login() {
                   onClick={() => setRole('ADMIN')}
                   className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                     role === 'ADMIN'
-                      ? 'border-[#0a2540] bg-blue-50/80 text-[#0a2540] shadow-sm'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      ? 'border-[#e63946] bg-red-50 text-[#e63946] shadow-sm'
+                      : 'border-slate-200 text-slate-600 hover:bg-rose-50/50'
                   }`}
                 >
                   <ShieldCheck size={16} /> Admin / HOD
@@ -256,7 +256,7 @@ export default function Login() {
                       ? isLoginEmailValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#e63946]'
                   }`}
                   placeholder="name@somaiya.edu"
                   value={email}
@@ -298,7 +298,7 @@ export default function Login() {
                       ? isLoginPasswordValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#e63946]'
                   }`}
                   placeholder="••••••••"
                   value={password}
@@ -322,7 +322,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loginLoading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-extrabold bg-gradient-to-r from-[#031b33] via-[#0a2540] to-[#0d3b66] hover:opacity-95 shadow-lg shadow-blue-900/40 transition-all cursor-pointer mt-2"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-extrabold bg-gradient-to-r from-[#9e1224] via-[#e63946] to-[#d90429] hover:opacity-95 shadow-lg shadow-red-600/35 transition-all cursor-pointer mt-2"
             >
               {loginLoading ? 'Signing in...' : 'Sign In to Dashboard'}
               <ArrowRight size={18} />
@@ -367,7 +367,7 @@ export default function Login() {
                       ? isRegNameValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#e63946]'
                   }`}
                   placeholder="Dr. Rohan Shah"
                   value={regName}
@@ -409,7 +409,7 @@ export default function Login() {
                       ? isRegEmailValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#e63946]'
                   }`}
                   placeholder="name@somaiya.edu"
                   value={regEmail}
@@ -451,7 +451,7 @@ export default function Login() {
                       ? isRegPasswordValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#e63946]'
                   }`}
                   placeholder="At least 6 characters"
                   value={regPassword}
@@ -498,7 +498,7 @@ export default function Login() {
                       ? isRegConfirmValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#e63946]'
                   }`}
                   placeholder="Re-enter password"
                   value={regConfirmPassword}
@@ -522,7 +522,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={regLoading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-extrabold bg-gradient-to-r from-[#031b33] via-[#0a2540] to-[#0d3b66] hover:opacity-95 shadow-lg shadow-blue-900/40 transition-all cursor-pointer mt-2"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-extrabold bg-gradient-to-r from-[#9e1224] via-[#e63946] to-[#d90429] hover:opacity-95 shadow-lg shadow-red-600/35 transition-all cursor-pointer mt-2"
             >
               {regLoading ? 'Registering Faculty...' : 'Register as Faculty'}
               <UserPlus size={18} />
@@ -534,4 +534,5 @@ export default function Login() {
     </div>
   );
 }
+
 
