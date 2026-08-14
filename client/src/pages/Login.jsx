@@ -79,8 +79,9 @@ export default function Login() {
       if (data.user.role === 'ADMIN') {
         window.location.href = '/admin/dashboard';
       } else {
-        navigate('/dashboard');
+        window.location.href = '/faculty/appraisal/dashboard';
       }
+
     } catch (err) {
       setLoginError('Login failed. Connection error or server unavailable.');
     } finally {
