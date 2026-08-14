@@ -6,8 +6,8 @@ import { API_BASE } from '../api/config';
 export default function Login() {
   const navigate = useNavigate();
   const [role, setRole] = useState('FACULTY');
-  const [email, setEmail] = useState('sarthak.h@somaiya.edu');
-  const [password, setPassword] = useState('sarthak123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -50,13 +50,6 @@ export default function Login() {
     }
   };
 
-
-  const selectQuickUser = (selectedEmail, selectedPass, selectedRole) => {
-    setEmail(selectedEmail);
-    setPassword(selectedPass);
-    setRole(selectedRole);
-  };
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 py-12 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-md w-full space-y-8 bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-2xl border border-white/20">
@@ -85,8 +78,8 @@ export default function Login() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => selectQuickUser('sarthak.h@somaiya.edu', 'sarthak123', 'FACULTY')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all ${
+                onClick={() => setRole('FACULTY')}
+                className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                   role === 'FACULTY'
                     ? 'border-[#e63946] bg-red-50 text-[#e63946]'
                     : 'border-gray-200 text-gray-600 hover:bg-gray-50'
@@ -96,8 +89,8 @@ export default function Login() {
               </button>
               <button
                 type="button"
-                onClick={() => selectQuickUser('admin@somaiya.edu', 'admin123', 'ADMIN')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all ${
+                onClick={() => setRole('ADMIN')}
+                className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                   role === 'ADMIN'
                     ? 'border-[#e63946] bg-red-50 text-[#e63946]'
                     : 'border-gray-200 text-gray-600 hover:bg-gray-50'
@@ -117,7 +110,7 @@ export default function Login() {
                   type="email"
                   required
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-[#e63946] focus:border-transparent outline-none transition-all dark:bg-gray-700 dark:text-white"
-                  placeholder="sarthak.h@somaiya.edu"
+                  placeholder="name@somaiya.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -143,22 +136,14 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#e63946] to-[#ef233c] hover:opacity-95 shadow-lg shadow-red-500/25 transition-all"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#e63946] to-[#ef233c] hover:opacity-95 shadow-lg shadow-red-500/25 transition-all cursor-pointer"
           >
             {loading ? 'Signing in...' : 'Sign In to Dashboard'}
             <ArrowRight size={18} />
           </button>
         </form>
-
-        {/* Preset quick test accounts notice */}
-        <div className="pt-4 border-t border-gray-100 dark:border-gray-700 text-center">
-          <p className="text-xs text-gray-400 font-medium mb-2">Quick Test Credentials Available:</p>
-          <div className="flex justify-center gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-600 font-mono">Faculty: sarthak123</span>
-            <span className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-600 font-mono">Admin: admin123</span>
-          </div>
-        </div>
       </div>
     </div>
   );
 }
+

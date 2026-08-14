@@ -3267,13 +3267,14 @@ app.get('/api/ai/conferences', requireRole('FACULTY'), async (req, res) => {
 app.use('/faculty/appraisal/assets', express.static(path.join(__dirname, 'public', 'appraisal', 'assets')));
 app.use('/faculty/appraisal', express.static(path.join(__dirname, 'public', 'appraisal')));
 
-// Serves index.html for any /faculty/appraisal/* SPA routes (excluding static assets)
-app.get(/^\/faculty\/appraisal(\/.*)?$/, requireRole('FACULTY'), (req, res, next) => {
+// Serves index.html for any SPA routes (/faculty/appraisal/*, /faculty/dashboard, /dashboard)
+app.get(['/dashboard', '/faculty/dashboard', /^\/faculty\/appraisal(\/.*)?$/], (req, res, next) => {
   if (req.path.includes('/assets/') || req.path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|json)$/)) {
     return res.status(404).send('Asset not found');
   }
   res.sendFile(path.join(__dirname, 'public', 'appraisal', 'index.html'));
 });
+
 
 
 // Start server if run directly (local development)
