@@ -39,17 +39,17 @@
 
         .main-container { margin-top: 40px; margin-bottom: 60px; }
 
-        /* Sleek Red Gradient Navbar */
+        /* Sleek Dark-Red Gradient Navbar matching Login Page */
         .navbar {
-            background: linear-gradient(135deg, var(--primary-red) 0%, var(--secondary-red) 100%) !important;
-            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.25);
-            padding: 1rem 0;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, #020617 0%, #450a0a 60%, #0f172a 100%) !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            padding: 0.85rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         
         .navbar-brand {
             font-weight: 800;
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             letter-spacing: -0.5px;
             text-transform: uppercase;
         }
@@ -68,19 +68,19 @@
             transform: translateY(-1px);
         }
 
-        /* Glassmorphism/Premium Cards */
+        /* Glassmorphism/Premium Cards matching Login Page rounded-3xl */
         .card {
             background-color: var(--card-bg);
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            border-radius: 16px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 24px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
         
         .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 15px 35px rgba(230, 57, 70, 0.06);
-            border-color: rgba(230, 57, 70, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(230, 57, 70, 0.08);
+            border-color: rgba(230, 57, 70, 0.2);
         }
 
         .card-header {
@@ -91,25 +91,26 @@
 
         /* Button Styling */
         .btn {
-            border-radius: 8px;
-            font-weight: 600;
-            padding: 0.6rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            padding: 0.65rem 1.5rem;
             letter-spacing: 0.3px;
             transition: all 0.3s ease;
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, var(--secondary-red), var(--primary-red));
+            background: linear-gradient(135deg, var(--primary-red), var(--secondary-red));
             border: none;
             color: #ffffff;
-            box-shadow: 0 4px 12px rgba(230, 57, 70, 0.25);
+            box-shadow: 0 4px 14px rgba(230, 57, 70, 0.3);
         }
 
         .btn-primary:hover, .btn-primary:focus {
-            background: linear-gradient(135deg, var(--primary-red), var(--primary-red-hover));
-            box-shadow: 0 6px 15px rgba(230, 57, 70, 0.35);
+            background: linear-gradient(135deg, var(--secondary-red), var(--primary-red-hover));
+            box-shadow: 0 6px 18px rgba(230, 57, 70, 0.4);
             transform: translateY(-1px);
         }
+
 
         .btn-outline-primary {
             color: var(--primary-red);

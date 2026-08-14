@@ -148,34 +148,35 @@ export default function ConferenceSuggestions({ compact = false, onApplyClick })
   const openCount = conferences.length;
 
   return (
-    <div className="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 border border-indigo-200 rounded-2xl shadow-sm overflow-hidden font-sans">
+    <div className="bg-slate-900/90 border border-red-900/30 rounded-3xl shadow-xl overflow-hidden font-sans text-white">
 
       {/* ── Header ── */}
       <button
         type="button"
-        className="w-full flex items-center justify-between px-5 py-4 bg-gradient-to-r from-indigo-700 to-blue-600 text-white text-left"
+        className="w-full flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-red-950 text-white text-left cursor-pointer border-b border-white/10"
         onClick={() => setExpanded(e => !e)}
       >
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-white/20 rounded-lg">
-            <Globe size={18} />
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 bg-gradient-to-tr from-[#e63946] to-[#ef233c] rounded-2xl shadow-md shadow-red-500/30 text-white">
+            <Globe size={20} />
           </div>
           <div>
             <h4 className="font-extrabold text-sm tracking-tight flex items-center gap-2 flex-wrap">
-              🎓 Upcoming Conference &amp; FDP Opportunities
-              <span className="bg-emerald-400/30 border border-emerald-400/50 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+              Upcoming Conference &amp; FDP Opportunities
+              <span className="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
                 {openCount} Open Now
               </span>
             </h4>
-            <p className="text-indigo-200 text-xs mt-0.5">
+            <p className="text-slate-400 text-xs mt-0.5 font-medium">
               Real IEEE &amp; AICTE conferences with official website links — click to apply
             </p>
           </div>
         </div>
-        <div className="text-white/70 ml-4 shrink-0">
+        <div className="text-slate-400 hover:text-white ml-4 shrink-0 p-1.5 rounded-xl bg-white/5 border border-white/10">
           {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </div>
       </button>
+
 
       {/* ── Body ── */}
       {expanded && (
