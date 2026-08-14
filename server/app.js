@@ -391,10 +391,18 @@ app.post(['/register', '/api/register'], async (req, res) => {
 
 
 
-app.get('/logout', (req, res) => {
-  req.session.destroy();
+app.all(['/logout', '/api/logout'], (req, res) => {
+  if (req.session) {
+    req.session.destroy(() => {});
+  }
+  res.clearCookie('connect.sid');
+  const isJson = req.path.startsWith('/api/') || (req.headers.accept && req.headers.accept.includes('application/json'));
+  if (isJson) {
+    return res.json({ success: true, message: 'Logged out successfully.' });
+  }
   res.redirect('/login');
 });
+
 
 // --- Faculty Module Routes ---
 
