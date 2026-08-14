@@ -121,9 +121,9 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto py-2">
-      {/* Top Banner with radial progress */}
-      <div className="bg-gradient-to-r from-red-700 via-red-600 to-rose-600 rounded-2xl shadow-lg border border-red-500/20 text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+    <div className="space-y-8 max-w-6xl mx-auto py-4 px-2">
+      {/* Top Banner with radial progress matching Login page theme */}
+      <div className="bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 rounded-3xl shadow-2xl border border-white/10 text-white p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
         <div className="absolute right-0 bottom-0 top-0 opacity-10 pointer-events-none">
           <svg width="400" height="400" viewBox="0 0 100 100" fill="currentColor">
             <circle cx="50" cy="50" r="40" stroke="white" strokeWidth="2" fill="none" />
@@ -131,29 +131,29 @@ export default function Dashboard() {
           </svg>
         </div>
 
-        <div className="space-y-4 z-10 text-center md:text-left">
-          <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold">
-            <Calendar size={14} className="text-red-200" />
-            <span>Academic Year: {data.academicYear?.label || 'Active'}</span>
+        <div className="space-y-3.5 z-10 text-center md:text-left">
+          <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-semibold border border-white/10">
+            <Calendar size={14} className="text-red-400" />
+            <span>Academic Year: {data.academicYear?.label || '2025-26'}</span>
           </div>
           
           <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
             Welcome, {data.profile?.name || 'Faculty Member'}!
           </h2>
-          <p className="text-red-100 max-w-lg text-sm md:text-base">
+          <p className="text-slate-300 max-w-lg text-sm md:text-base leading-relaxed">
             Keep your performance credentials updated to generate institution-standard reports for evaluation. Click on any category card below to fill information.
           </p>
         </div>
 
         {/* Circular Progress Wheel */}
-        <div className="flex items-center space-x-4 bg-white/10 backdrop-blur-md p-4 rounded-xl z-10 border border-white/10">
+        <div className="flex items-center space-x-4 bg-white/10 backdrop-blur-md p-4 rounded-2xl z-10 border border-white/10 shadow-lg">
           <div className="relative flex items-center justify-center">
             <svg className="w-24 h-24 transform -rotate-90">
               <circle 
                 cx="48" 
                 cy="48" 
                 r="38" 
-                className="text-white/20" 
+                className="text-white/10" 
                 strokeWidth="8" 
                 stroke="currentColor" 
                 fill="transparent" 
@@ -162,7 +162,7 @@ export default function Dashboard() {
                 cx="48" 
                 cy="48" 
                 r="38" 
-                className="text-white transition-all duration-700 ease-out" 
+                className="text-red-500 transition-all duration-700 ease-out" 
                 strokeWidth="8" 
                 strokeDasharray={2 * Math.PI * 38} 
                 strokeDashoffset={2 * Math.PI * 38 * (1 - completionPct / 100)} 
@@ -171,14 +171,15 @@ export default function Dashboard() {
                 fill="transparent" 
               />
             </svg>
-            <span className="absolute text-lg font-black">{completionPct}%</span>
+            <span className="absolute text-lg font-black text-white">{completionPct}%</span>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wider text-red-200 font-bold">Appraisal status</div>
-            <div className="text-lg font-extrabold">{completedCount} of 5 Completed</div>
+            <div className="text-xs uppercase tracking-wider text-red-400 font-bold">Appraisal status</div>
+            <div className="text-lg font-extrabold text-white">{completedCount} of 5 Completed</div>
           </div>
         </div>
       </div>
+
 
       {/* Conference & FDP Suggestions — compact (collapsed) on dashboard */}
       <ConferenceSuggestions compact={true} />
