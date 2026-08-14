@@ -70,18 +70,17 @@ const Layout = () => {
                   {data.profile?.name || data.data?.profile?.name || 'Faculty'}
                 </span>
                 <button
-                  onClick={async () => {
+                  onClick={() => {
                     localStorage.clear();
-                    try {
-                      await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
-                    } catch (e) {}
-                    window.location.href = '/login';
+                    sessionStorage.clear();
+                    window.location.href = '/logout';
                   }}
                   className="flex items-center gap-1.5 bg-transparent border-2 border-white/30 text-white px-4 py-1.5 rounded-full text-sm font-bold hover:bg-white hover:text-[#e63946] transition-all cursor-pointer"
                 >
                   <LogOut size={14} />
                   Logout
                 </button>
+
 
               </div>
             </div>
