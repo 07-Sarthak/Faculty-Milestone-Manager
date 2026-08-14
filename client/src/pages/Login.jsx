@@ -140,31 +140,31 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-md w-full space-y-6 bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-2xl border border-white/20">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#031b33] via-[#0a2540] to-[#0d3b66] py-12 px-4 sm:px-6 lg:px-8 font-sans">
+      <div className="max-w-md w-full space-y-6 bg-white/95 backdrop-blur-md dark:bg-slate-900 p-8 rounded-3xl shadow-2xl shadow-blue-950/60 border border-white/80">
         
         {/* Header Branding */}
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#e63946] to-[#ef233c] text-white mb-3 shadow-lg shadow-red-500/30">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0a2540] to-[#0d3b66] text-blue-300 border border-blue-400/30 mb-3 shadow-lg shadow-blue-900/40">
             <GraduationCap size={36} />
           </div>
-          <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+          <h2 className="text-3xl font-extrabold text-[#0a2540] dark:text-white tracking-tight">
             Faculty Milestone Manager
           </h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 font-medium">
             {activeTab === 'login' ? 'Sign in to access your appraisal dashboard' : 'Create a new Faculty account'}
           </p>
         </div>
 
         {/* Tab Selector Buttons */}
-        <div className="flex bg-gray-100 dark:bg-gray-700/60 p-1.5 rounded-2xl">
+        <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200/80">
           <button
             type="button"
             onClick={() => { setActiveTab('login'); setLoginError(''); }}
             className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'login'
-                ? 'bg-white dark:bg-gray-800 text-[#e63946] shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-800'
+                ? 'bg-white dark:bg-slate-900 text-[#0a2540] dark:text-white shadow-sm border border-slate-200/80'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
             }`}
           >
             <User size={16} /> Sign In
@@ -174,8 +174,8 @@ export default function Login() {
             onClick={() => { setActiveTab('register'); setRegError(''); setLoginSuccess(''); }}
             className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'register'
-                ? 'bg-white dark:bg-gray-800 text-[#e63946] shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-800'
+                ? 'bg-white dark:bg-slate-900 text-[#0a2540] dark:text-white shadow-sm border border-slate-200/80'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
             }`}
           >
             <UserPlus size={16} /> Register
@@ -203,15 +203,15 @@ export default function Login() {
 
             {/* Portal Role Selection */}
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Portal Role</label>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Portal Role</label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setRole('FACULTY')}
                   className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                     role === 'FACULTY'
-                      ? 'border-[#e63946] bg-red-50 text-[#e63946]'
-                      : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                      ? 'border-[#0a2540] bg-blue-50/80 text-[#0a2540] shadow-sm'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
                   <User size={16} /> Faculty
@@ -221,8 +221,8 @@ export default function Login() {
                   onClick={() => setRole('ADMIN')}
                   className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
                     role === 'ADMIN'
-                      ? 'border-[#e63946] bg-red-50 text-[#e63946]'
-                      : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                      ? 'border-[#0a2540] bg-blue-50/80 text-[#0a2540] shadow-sm'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
                   <ShieldCheck size={16} /> Admin / HOD
@@ -233,30 +233,30 @@ export default function Login() {
             {/* Login Email Field with Immediate Validation */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-semibold text-gray-500 uppercase">Email Address</label>
+                <label className="text-xs font-bold text-slate-500 uppercase">Email Address</label>
                 {loginTouched.email && (
                   isLoginEmailValid ? (
-                    <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
                       <CheckCircle2 size={12} /> Valid Email
                     </span>
                   ) : email.length > 0 && (
-                    <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-red-500 font-bold flex items-center gap-1">
                       <AlertCircle size={12} /> Must be @somaiya.edu
                     </span>
                   )
                 )}
               </div>
               <div className="relative">
-                <User className="absolute left-3.5 top-3 h-5 w-5 text-gray-400" />
+                <User className="absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
                 <input
                   type="email"
                   required
-                  className={`w-full pl-10 pr-10 py-2.5 border rounded-xl outline-none transition-all dark:bg-gray-700 dark:text-white text-sm ${
+                  className={`w-full pl-10 pr-10 py-2.5 border rounded-xl outline-none transition-all dark:bg-slate-800 dark:text-white text-sm font-medium ${
                     loginTouched.email
                       ? isLoginEmailValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-[#e63946]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
                   }`}
                   placeholder="name@somaiya.edu"
                   value={email}
@@ -275,30 +275,30 @@ export default function Login() {
             {/* Login Password Field with Immediate Validation & Visibility Toggle */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-semibold text-gray-500 uppercase">Password</label>
+                <label className="text-xs font-bold text-slate-500 uppercase">Password</label>
                 {loginTouched.password && (
                   isLoginPasswordValid ? (
-                    <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
                       <CheckCircle2 size={12} /> Valid Password
                     </span>
                   ) : password.length > 0 && (
-                    <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-red-500 font-bold flex items-center gap-1">
                       <AlertCircle size={12} /> Min 6 characters
                     </span>
                   )
                 )}
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
                 <input
                   type={showLoginPassword ? 'text' : 'password'}
                   required
-                  className={`w-full pl-10 pr-12 py-2.5 border rounded-xl outline-none transition-all dark:bg-gray-700 dark:text-white text-sm ${
+                  className={`w-full pl-10 pr-12 py-2.5 border rounded-xl outline-none transition-all dark:bg-slate-800 dark:text-white text-sm font-medium ${
                     loginTouched.password
                       ? isLoginPasswordValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-[#e63946]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
                   }`}
                   placeholder="••••••••"
                   value={password}
@@ -311,7 +311,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowLoginPassword(!showLoginPassword)}
-                  className="absolute right-3.5 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   tabIndex={-1}
                 >
                   {showLoginPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -322,7 +322,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loginLoading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#e63946] to-[#ef233c] hover:opacity-95 shadow-lg shadow-red-500/25 transition-all cursor-pointer mt-2"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-extrabold bg-gradient-to-r from-[#031b33] via-[#0a2540] to-[#0d3b66] hover:opacity-95 shadow-lg shadow-blue-900/40 transition-all cursor-pointer mt-2"
             >
               {loginLoading ? 'Signing in...' : 'Sign In to Dashboard'}
               <ArrowRight size={18} />
@@ -344,30 +344,30 @@ export default function Login() {
             {/* Register Name Field */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-semibold text-gray-500 uppercase">Full Name</label>
+                <label className="text-xs font-bold text-slate-500 uppercase">Full Name</label>
                 {regTouched.name && (
                   isRegNameValid ? (
-                    <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
                       <CheckCircle2 size={12} /> Valid Name
                     </span>
                   ) : regName.length > 0 && (
-                    <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-red-500 font-bold flex items-center gap-1">
                       <AlertCircle size={12} /> Min 2 characters
                     </span>
                   )
                 )}
               </div>
               <div className="relative">
-                <User className="absolute left-3.5 top-3 h-5 w-5 text-gray-400" />
+                <User className="absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
                 <input
                   type="text"
                   required
-                  className={`w-full pl-10 pr-10 py-2.5 border rounded-xl outline-none transition-all dark:bg-gray-700 dark:text-white text-sm ${
+                  className={`w-full pl-10 pr-10 py-2.5 border rounded-xl outline-none transition-all dark:bg-slate-800 dark:text-white text-sm font-medium ${
                     regTouched.name
                       ? isRegNameValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-[#e63946]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
                   }`}
                   placeholder="Dr. Rohan Shah"
                   value={regName}
@@ -386,30 +386,30 @@ export default function Login() {
             {/* Register Email Field */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-semibold text-gray-500 uppercase">Email Address</label>
+                <label className="text-xs font-bold text-slate-500 uppercase">Email Address</label>
                 {regTouched.email && (
                   isRegEmailValid ? (
-                    <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
                       <CheckCircle2 size={12} /> Valid Email
                     </span>
                   ) : regEmail.length > 0 && (
-                    <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-red-500 font-bold flex items-center gap-1">
                       <AlertCircle size={12} /> Must be @somaiya.edu
                     </span>
                   )
                 )}
               </div>
               <div className="relative">
-                <User className="absolute left-3.5 top-3 h-5 w-5 text-gray-400" />
+                <User className="absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
                 <input
                   type="email"
                   required
-                  className={`w-full pl-10 pr-10 py-2.5 border rounded-xl outline-none transition-all dark:bg-gray-700 dark:text-white text-sm ${
+                  className={`w-full pl-10 pr-10 py-2.5 border rounded-xl outline-none transition-all dark:bg-slate-800 dark:text-white text-sm font-medium ${
                     regTouched.email
                       ? isRegEmailValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-[#e63946]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
                   }`}
                   placeholder="name@somaiya.edu"
                   value={regEmail}
@@ -428,30 +428,30 @@ export default function Login() {
             {/* Register Password Field */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-semibold text-gray-500 uppercase">Password</label>
+                <label className="text-xs font-bold text-slate-500 uppercase">Password</label>
                 {regTouched.password && (
                   isRegPasswordValid ? (
-                    <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
                       <CheckCircle2 size={12} /> Valid Password
                     </span>
                   ) : regPassword.length > 0 && (
-                    <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-red-500 font-bold flex items-center gap-1">
                       <AlertCircle size={12} /> Min 6 characters
                     </span>
                   )
                 )}
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
                 <input
                   type={showRegPassword ? 'text' : 'password'}
                   required
-                  className={`w-full pl-10 pr-12 py-2.5 border rounded-xl outline-none transition-all dark:bg-gray-700 dark:text-white text-sm ${
+                  className={`w-full pl-10 pr-12 py-2.5 border rounded-xl outline-none transition-all dark:bg-slate-800 dark:text-white text-sm font-medium ${
                     regTouched.password
                       ? isRegPasswordValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-[#e63946]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
                   }`}
                   placeholder="At least 6 characters"
                   value={regPassword}
@@ -464,7 +464,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowRegPassword(!showRegPassword)}
-                  className="absolute right-3.5 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   tabIndex={-1}
                 >
                   {showRegPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -475,30 +475,30 @@ export default function Login() {
             {/* Register Confirm Password Field */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-semibold text-gray-500 uppercase">Confirm Password</label>
+                <label className="text-xs font-bold text-slate-500 uppercase">Confirm Password</label>
                 {regTouched.confirm && (
                   isRegConfirmValid ? (
-                    <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
                       <CheckCircle2 size={12} /> Passwords Match
                     </span>
                   ) : regConfirmPassword.length > 0 && (
-                    <span className="text-xs text-red-500 font-semibold flex items-center gap-1">
+                    <span className="text-xs text-red-500 font-bold flex items-center gap-1">
                       <AlertCircle size={12} /> Passwords do not match
                     </span>
                   )
                 )}
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3.5 top-3 h-5 w-5 text-slate-400" />
                 <input
                   type={showRegConfirmPassword ? 'text' : 'password'}
                   required
-                  className={`w-full pl-10 pr-12 py-2.5 border rounded-xl outline-none transition-all dark:bg-gray-700 dark:text-white text-sm ${
+                  className={`w-full pl-10 pr-12 py-2.5 border rounded-xl outline-none transition-all dark:bg-slate-800 dark:text-white text-sm font-medium ${
                     regTouched.confirm
                       ? isRegConfirmValid
                         ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500'
                         : 'border-red-500 focus:ring-2 focus:ring-red-500'
-                      : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-[#e63946]'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#0a2540]'
                   }`}
                   placeholder="Re-enter password"
                   value={regConfirmPassword}
@@ -511,7 +511,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
-                  className="absolute right-3.5 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   tabIndex={-1}
                 >
                   {showRegConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -522,7 +522,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={regLoading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold bg-gradient-to-r from-[#e63946] to-[#ef233c] hover:opacity-95 shadow-lg shadow-red-500/25 transition-all cursor-pointer mt-2"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-extrabold bg-gradient-to-r from-[#031b33] via-[#0a2540] to-[#0d3b66] hover:opacity-95 shadow-lg shadow-blue-900/40 transition-all cursor-pointer mt-2"
             >
               {regLoading ? 'Registering Faculty...' : 'Register as Faculty'}
               <UserPlus size={18} />
@@ -534,3 +534,4 @@ export default function Login() {
     </div>
   );
 }
+
