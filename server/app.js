@@ -2047,6 +2047,17 @@ K. J. Somaiya Institute of Technology`;
   }
 }
 
+// Schedule Automated Monthly Reminder Email on the 1st day of every month at 9:00 AM
+cron.schedule('0 9 1 * *', async () => {
+  console.log('[Automated Cron Job] Triggering monthly faculty appraisal reminder emails...');
+  try {
+    const count = await sendMonthlyReminders();
+    console.log(`[Automated Cron Job] Successfully sent ${count} monthly email reminders.`);
+  } catch (err) {
+    console.error('[Automated Cron Job] Failed to send monthly reminders:', err);
+  }
+});
+
 // --- Manual Reminder Triggers ---
 app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
   try {
