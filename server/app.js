@@ -35,36 +35,19 @@ async function getTransporter() {
   // Reload dotenv to pick up any changes in server/.env without needing full server restart
   require('dotenv').config({ override: true });
 
-  // Always try configured SMTP first if credentials are present
+  // Always return configured Gmail SMTP transporter if credentials are present
   if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-    try {
-      const cleanUser = (process.env.SMTP_USER || '').trim();
-      const cleanPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
-      const smtpTransporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || 'smtp.gmail.com',
-        port: parseInt(process.env.SMTP_PORT) || 587,
-        secure: parseInt(process.env.SMTP_PORT) === 465,
-        connectionTimeout: 3000,
-        socketTimeout: 5000,
-        auth: {
-          user: cleanUser,
-          pass: cleanPass
-        }
-      });
-      // Verify with 2s timeout
-      await Promise.race([
-        smtpTransporter.verify(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('SMTP verify timeout')), 2000))
-      ]);
-      activeTransporter = smtpTransporter;
-      emailTransportType = 'smtp';
-      lastSmtpError = null;
-      console.log(`[Email Service] ✅ Live SMTP connected successfully: ${cleanUser}`);
-      return activeTransporter;
-    } catch (smtpErr) {
-      lastSmtpError = smtpErr.message;
-      console.error(`[Email Service] ⚠️ Live SMTP check: ${smtpErr.message}`);
-    }
+    const cleanUser = (process.env.SMTP_USER || '').trim();
+    const cleanPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
+    return nodemailer.createTransport({
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: parseInt(process.env.SMTP_PORT) || 587,
+      secure: parseInt(process.env.SMTP_PORT) === 465,
+      auth: {
+        user: cleanUser,
+        pass: cleanPass
+      }
+    });
   }
 
   if (activeTransporter && emailTransportType === 'ethereal') {
@@ -2106,31 +2089,19 @@ K. J. Somaiya Institute of Technology`;
       const logPath = path.join(__dirname, 'uploads', 'email_logs.txt');
       fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] To: ${f.email}\nSubject: Faculty Milestone Manager Reminder\nBody:\n${emailBody}\n=====================\n`);
 
-      // Send mail via configured SMTP or Ethereal test transport
+      // Send mail via configured Gmail SMTP
       const mailTransporter = await getTransporter();
       if (mailTransporter) {
         try {
-          const sendPromise = mailTransporter.sendMail({
-            from: `"Faculty Milestone Manager" <${process.env.SMTP_USER || 'no-reply@ethereal.email'}>`,
+          const info = await mailTransporter.sendMail({
+            from: process.env.SMTP_USER || 'hanamgharsarthak@gmail.com',
             to: f.email,
             subject: 'Faculty Milestone Manager Reminder',
             text: emailBody
           });
-
-          const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('SMTP timeout (15s limit reached)')), 15000)
-          );
-
-          const info = await Promise.race([sendPromise, timeoutPromise]);
-          const previewUrl = nodemailer.getTestMessageUrl(info);
-          if (previewUrl) {
-            console.log(`[Email Sent to Ethereal Live Test Inbox]: ${previewUrl}`);
-            fs.appendFileSync(logPath, `Live Ethereal Test Inbox URL: ${previewUrl}\n`);
-          } else {
-            console.log(`[Email Sent over Live SMTP to ${f.email}]`);
-          }
+          console.log(`[Email Sent over Live SMTP to ${f.email}]:`, info.response || 'Success');
         } catch (mailErr) {
-          console.error(`[SMTP Warning] Failed to send email to ${f.email}:`, mailErr.message);
+          console.error(`[SMTP Error] Failed to send email to ${f.email}:`, mailErr.message);
         }
       }
       sentCount++;
