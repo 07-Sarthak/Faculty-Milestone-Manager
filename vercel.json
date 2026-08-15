@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run build-client && cd server && npx prisma generate",
+  "buildCommand": "npm run vercel-build",
   "outputDirectory": "server/public",
   "rewrites": [
     {
