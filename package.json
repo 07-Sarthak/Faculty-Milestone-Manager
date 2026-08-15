@@ -14,7 +14,7 @@
     "start-server": "npm run start --workspace=server",
     "dev": "concurrently \"npm run dev --workspace=client\" \"npm run dev --workspace=server\"",
     "build": "npm run build --workspace=client && cd server && npx prisma generate",
-    "vercel-build": "npm run build-client && cd server && npx prisma generate && node -e \"const fs=require('fs'); if(fs.existsSync('server/public')) fs.cpSync('server/public', 'public', {recursive:true});\""
+    "vercel-build": "npm run build-client && cd server && npx prisma generate && node -e \"const fs=require('fs'); if(fs.existsSync('server/public')){ fs.cpSync('server/public', 'public', {recursive:true}); fs.cpSync('server/public', 'dist', {recursive:true}); fs.cpSync('server/public', 'client/public', {recursive:true}); fs.cpSync('server/public', 'client/dist', {recursive:true}); }\""
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
