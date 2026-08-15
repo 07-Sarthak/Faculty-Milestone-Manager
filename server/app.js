@@ -1432,7 +1432,7 @@ app.get('/faculty/report/download', requireAuth, async (req, res) => {
 
   try {
     const data = await getReportData(userId, yearId);
-    res.render('report_template', data, async (err, html) => {
+    res.render('report_template', { ...data, isDownload: true }, async (err, html) => {
       if (err) return res.status(500).send('Rendering error');
       
       let browser;
@@ -1461,7 +1461,7 @@ app.get('/faculty/report/download', requireAuth, async (req, res) => {
         return res.send(pdfBuffer);
       } catch (pe) {
         console.error('Puppeteer download failure:', pe.message);
-        // Serve clean HTML report document formatted for saving
+        // Serve report template with html2pdf auto-downloader script
         res.setHeader('Content-Type', 'text/html');
         return res.send(html);
       } finally {
@@ -2071,7 +2071,7 @@ K. J. Somaiya Institute of Technology`;
             });
 
             const timeoutPromise = new Promise((_, reject) =>
-              setTimeout(() => reject(new Error('SMTP timeout (3s limit reached)')), 3000)
+              setTimeout(() => reject(new Error('SMTP timeout (15s limit reached)')), 15000)
             );
 
             const info = await Promise.race([sendPromise, timeoutPromise]);
