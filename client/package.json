@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "vercel-build": "vite build",
+    "vercel-build": "vite build && node -e \"const fs=require('fs'); if(fs.existsSync('../server/public')) { fs.cpSync('../server/public', 'public', {recursive:true}); fs.cpSync('../server/public', '../public', {recursive:true}); }\"",
     "lint": "eslint .",
     "preview": "vite preview"
   },
