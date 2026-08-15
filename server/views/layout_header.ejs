@@ -279,8 +279,38 @@
                     <% const path = currentPath || ''; %>
                     <% if (user.role === 'FACULTY') { %>
                         <li class="nav-item">
-                            <a class="offcanvas-nav-link <%= (path === '/faculty/appraisal/dashboard' || path.includes('/dashboard')) ? 'active' : '' %>" href="/faculty/appraisal/dashboard">
+                            <a class="offcanvas-nav-link <%= (path === '/faculty/appraisal/dashboard' || path === '/dashboard') ? 'active' : '' %>" href="/faculty/appraisal/dashboard">
                                 <span><i class="bi bi-speedometer2 left-icon"></i> Dashboard</span>
+                                <i class="bi bi-chevron-right small opacity-75"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="offcanvas-nav-link <%= (path.includes('/part-a')) ? 'active' : '' %>" href="/faculty/appraisal/part-a">
+                                <span><i class="bi bi-file-text left-icon"></i> Part A (General Info)</span>
+                                <i class="bi bi-chevron-right small opacity-75"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="offcanvas-nav-link <%= (path.includes('/part-b')) ? 'active' : '' %>" href="/faculty/appraisal/part-b">
+                                <span><i class="bi bi-journal-bookmark-fill left-icon"></i> Part B Category I</span>
+                                <i class="bi bi-chevron-right small opacity-75"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="offcanvas-nav-link <%= (path.includes('/part-c')) ? 'active' : '' %>" href="/faculty/appraisal/part-c">
+                                <span><i class="bi bi-briefcase-fill left-icon"></i> Part B Category II</span>
+                                <i class="bi bi-chevron-right small opacity-75"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="offcanvas-nav-link <%= (path.includes('/part-d')) ? 'active' : '' %>" href="/faculty/appraisal/part-d">
+                                <span><i class="bi bi-trophy-fill left-icon"></i> Part B Category III</span>
+                                <i class="bi bi-chevron-right small opacity-75"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="offcanvas-nav-link <%= (path.includes('/part-e')) ? 'active' : '' %>" href="/faculty/appraisal/part-e">
+                                <span><i class="bi bi-card-checklist left-icon"></i> Summary</span>
                                 <i class="bi bi-chevron-right small opacity-75"></i>
                             </a>
                         </li>
