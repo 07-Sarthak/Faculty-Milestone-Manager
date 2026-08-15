@@ -77,7 +77,9 @@ export default function Login() {
       }
 
       if (data.user.role === 'ADMIN') {
-        window.location.href = '/admin/dashboard';
+        const tokenQuery = data.user.token ? `?token=${encodeURIComponent(data.user.token)}` : '';
+        const adminUrl = API_BASE ? `${API_BASE}/admin/dashboard${tokenQuery}` : `/admin/dashboard${tokenQuery}`;
+        window.location.href = adminUrl;
       } else {
         window.location.href = '/faculty/appraisal/dashboard';
       }
