@@ -24,6 +24,24 @@ const getBasename = () => {
 };
 const routerBasename = getBasename();
 
+// Instant sync check for Admin role to eliminate any UI flash or double reload
+if (typeof window !== 'undefined') {
+  try {
+    const savedUser = localStorage.getItem('fmm_user');
+    const token = localStorage.getItem('fmm_token');
+    const pathname = window.location.pathname;
+    if (savedUser && token && (pathname === '/' || pathname === '/login' || pathname === '/dashboard' || pathname.startsWith('/faculty/appraisal'))) {
+      const parsed = JSON.parse(savedUser);
+      if (parsed && parsed.role === 'ADMIN') {
+        const tokenQuery = `?token=${encodeURIComponent(token)}`;
+        const adminTarget = API_BASE ? `${API_BASE}/admin/dashboard${tokenQuery}` : `/admin/dashboard${tokenQuery}`;
+        if (!window.location.pathname.startsWith('/admin')) {
+          window.location.replace(adminTarget);
+        }
+      }
+    }
+  } catch (e) {}
+}
 
 function ProtectedRoute({ children }) {
   const [checking, setChecking] = useState(true);
