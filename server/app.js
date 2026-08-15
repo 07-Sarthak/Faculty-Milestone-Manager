@@ -38,13 +38,15 @@ async function getTransporter() {
   // Always try configured SMTP first if credentials are present
   if (process.env.SMTP_USER && process.env.SMTP_PASS) {
     try {
+      const cleanUser = (process.env.SMTP_USER || '').trim();
+      const cleanPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
       const smtpTransporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST || 'smtp.gmail.com',
         port: parseInt(process.env.SMTP_PORT) || 587,
         secure: parseInt(process.env.SMTP_PORT) === 465,
         auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS
+          user: cleanUser,
+          pass: cleanPass
         }
       });
       // Verify the SMTP connection actually works
@@ -52,7 +54,7 @@ async function getTransporter() {
       activeTransporter = smtpTransporter;
       emailTransportType = 'smtp';
       lastSmtpError = null;
-      console.log(`[Email Service] ✅ Live SMTP connected successfully: ${process.env.SMTP_USER}`);
+      console.log(`[Email Service] ✅ Live SMTP connected successfully: ${cleanUser}`);
       return activeTransporter;
     } catch (smtpErr) {
       lastSmtpError = smtpErr.message;
