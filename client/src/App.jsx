@@ -100,7 +100,7 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route index element={<Navigate to="/login" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="part-a" element={<PartAForm />} />
               <Route path="part-b" element={<PartBForm />} />
