@@ -2029,11 +2029,12 @@ async function sendMonthlyReminders(facultyId = null) {
         missing.push('Part E: Summary & Self-Appraisal Score Evaluation');
       }
 
+      const name = f.profile ? f.profile.name : 'Faculty Member';
+      let emailBody;
       if (missing.length > 0) {
-        const name = f.profile ? f.profile.name : 'Faculty Member';
-        const emailBody = `Dear ${name},
+        emailBody = `Dear ${name},
 
-This is an automated monthly reminder from the Faculty Milestone Manager (FMM).
+This is an automated reminder from the Faculty Milestone Manager (FMM).
 
 To generate a complete institute format appraisal report at the end of the year, please make sure you keep your records up-to-date.
 
@@ -2045,45 +2046,55 @@ Please log in to your dashboard to complete the entries: https://faculty-milesto
 Thank you,
 Faculty Milestone Manager Admin
 K. J. Somaiya Institute of Technology`;
+      } else {
+        emailBody = `Dear ${name},
 
-        // Log to console
-        console.log(`[Email Reminder Sent to ${f.email}]`);
-        console.log(emailBody);
-        console.log('-------------------------------------------');
+This is an automated reminder from the Faculty Milestone Manager (FMM).
 
-        // Write to local email logs file for audits
-        const logPath = path.join(__dirname, 'uploads', 'email_logs.txt');
-        fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] To: ${f.email}\nSubject: Faculty Milestone Manager Reminder\nBody:\n${emailBody}\n=====================\n`);
+Great news! All your appraisal sections for the current active Academic Year (${activeYear.label}) are up-to-date.
 
-        // Send mail via configured SMTP or Ethereal test transport with 3s timeout
-        const mailTransporter = await getTransporter();
-        if (mailTransporter) {
-          try {
-            const sendPromise = mailTransporter.sendMail({
-              from: `"Faculty Milestone Manager" <${process.env.SMTP_USER || 'no-reply@ethereal.email'}>`,
-              to: f.email,
-              subject: 'Faculty Milestone Manager Reminder',
-              text: emailBody
-            });
+You can review or update your records anytime at: https://faculty-milestone-manager-client.vercel.app/login
 
-            const timeoutPromise = new Promise((_, reject) =>
-              setTimeout(() => reject(new Error('SMTP timeout (15s limit reached)')), 15000)
-            );
-
-            const info = await Promise.race([sendPromise, timeoutPromise]);
-            const previewUrl = nodemailer.getTestMessageUrl(info);
-            if (previewUrl) {
-              console.log(`[Email Sent to Ethereal Live Test Inbox]: ${previewUrl}`);
-              fs.appendFileSync(logPath, `Live Ethereal Test Inbox URL: ${previewUrl}\n`);
-            } else {
-              console.log(`[Email Sent over Live SMTP to ${f.email}]`);
-            }
-          } catch (mailErr) {
-            console.error(`[SMTP Warning] Failed to send email to ${f.email}:`, mailErr.message);
-          }
-        }
-        sentCount++;
+Thank you,
+Faculty Milestone Manager Admin
+K. J. Somaiya Institute of Technology`;
       }
+
+      // Log to console
+      console.log(`[Email Reminder Sent to ${f.email}]`);
+
+      // Write to local email logs file for audits
+      const logPath = path.join(__dirname, 'uploads', 'email_logs.txt');
+      fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] To: ${f.email}\nSubject: Faculty Milestone Manager Reminder\nBody:\n${emailBody}\n=====================\n`);
+
+      // Send mail via configured SMTP or Ethereal test transport
+      const mailTransporter = await getTransporter();
+      if (mailTransporter) {
+        try {
+          const sendPromise = mailTransporter.sendMail({
+            from: `"Faculty Milestone Manager" <${process.env.SMTP_USER || 'no-reply@ethereal.email'}>`,
+            to: f.email,
+            subject: 'Faculty Milestone Manager Reminder',
+            text: emailBody
+          });
+
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('SMTP timeout (15s limit reached)')), 15000)
+          );
+
+          const info = await Promise.race([sendPromise, timeoutPromise]);
+          const previewUrl = nodemailer.getTestMessageUrl(info);
+          if (previewUrl) {
+            console.log(`[Email Sent to Ethereal Live Test Inbox]: ${previewUrl}`);
+            fs.appendFileSync(logPath, `Live Ethereal Test Inbox URL: ${previewUrl}\n`);
+          } else {
+            console.log(`[Email Sent over Live SMTP to ${f.email}]`);
+          }
+        } catch (mailErr) {
+          console.error(`[SMTP Warning] Failed to send email to ${f.email}:`, mailErr.message);
+        }
+      }
+      sentCount++;
     }
     return sentCount;
   } catch (err) {
