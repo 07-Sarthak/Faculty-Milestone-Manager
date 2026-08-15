@@ -9,22 +9,6 @@ export default function Login() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('login'); // 'login' | 'register'
 
-  useEffect(() => {
-    try {
-      const savedUser = localStorage.getItem('fmm_user');
-      const token = localStorage.getItem('fmm_token');
-      if (savedUser && token) {
-        const parsed = JSON.parse(savedUser);
-        if (parsed.role === 'ADMIN') {
-          const tokenQuery = `?token=${encodeURIComponent(token)}`;
-          window.location.href = API_BASE ? `${API_BASE}/admin/dashboard${tokenQuery}` : `/admin/dashboard${tokenQuery}`;
-        } else if (parsed.role === 'FACULTY') {
-          navigate('/dashboard', { replace: true });
-        }
-      }
-    } catch (e) {}
-  }, [navigate]);
-
   // --- Login State ---
   const [role, setRole] = useState('FACULTY');
   const [email, setEmail] = useState('');
