@@ -13,4 +13,3 @@ Please refer to the `prototype-v1/docs` directory for detailed architecture, dat
 
 ## Getting Started
 Detailed instructions for setting up the environment, database, and running the application will be provided here once the initial scaffolding is complete.
-
