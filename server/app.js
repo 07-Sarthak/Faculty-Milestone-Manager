@@ -35,26 +35,22 @@ async function getTransporter() {
   // Reload dotenv to pick up any changes in server/.env without needing full server restart
   require('dotenv').config({ override: true });
 
-  // Always return configured Gmail SSL SMTP transporter if credentials are present
-  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-    const cleanUser = (process.env.SMTP_USER || '').trim();
-    const cleanPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
-    return nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
-      connectionTimeout: 5000,
-      socketTimeout: 5000,
-      greetingTimeout: 5000,
-      auth: {
-        user: cleanUser,
-        pass: cleanPass
-      },
-      tls: {
-        rejectUnauthorized: false
-      }
-    });
-  }
+  // Always return live Gmail SSL SMTP transporter
+  const cleanUser = (process.env.SMTP_USER || 'hanamgharsarthak@gmail.com').trim();
+  const cleanPass = (process.env.SMTP_PASS || 'lalqldmfjbmtmfaw').replace(/\s+/g, '');
+  
+  return nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: {
+      user: cleanUser,
+      pass: cleanPass
+    },
+    tls: {
+      rejectUnauthorized: false
+    }
+  });
 
   if (activeTransporter && emailTransportType === 'ethereal') {
     return activeTransporter;
