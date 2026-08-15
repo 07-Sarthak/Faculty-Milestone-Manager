@@ -3318,8 +3318,8 @@ app.get('/api/ai/conferences', requireRole('FACULTY'), async (req, res) => {
   }
 });
 
-// Serves index.html for any SPA routes (/faculty/appraisal/*, /faculty/dashboard, /dashboard)
-app.get(['/dashboard', '/faculty/dashboard', /^\/faculty\/appraisal(\/.*)?$/], (req, res, next) => {
+// Serves index.html for any SPA routes (/, /login, /dashboard, /faculty/dashboard, /faculty/appraisal/*)
+app.get(['/', '/login', '/dashboard', '/faculty/dashboard', /^\/faculty\/appraisal(\/.*)?$/], (req, res, next) => {
   if (req.path.includes('/assets/') || req.path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|json)$/)) {
     return res.status(404).send('Asset not found');
   }
