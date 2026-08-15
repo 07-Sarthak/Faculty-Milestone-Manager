@@ -2192,20 +2192,16 @@ K. J. Somaiya Institute of Technology`;
       const logPath = path.join(__dirname, 'uploads', 'email_logs.txt');
       fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] To: ${f.email}\nSubject: Faculty Milestone Manager Reminder\nBody:\n${emailBody}\n=====================\n`);
 
-      // Send mail via configured Gmail SMTP
+      // Send mail via configured Gmail SSL SMTP
       const mailTransporter = await getTransporter();
       if (mailTransporter) {
-        try {
-          const info = await mailTransporter.sendMail({
-            from: process.env.SMTP_USER || 'hanamgharsarthak@gmail.com',
-            to: f.email,
-            subject: 'Faculty Milestone Manager Reminder',
-            text: emailBody
-          });
-          console.log(`[Email Sent over Live SMTP to ${f.email}]:`, info.response || 'Success');
-        } catch (mailErr) {
-          console.error(`[SMTP Error] Failed to send email to ${f.email}:`, mailErr.message);
-        }
+        const info = await mailTransporter.sendMail({
+          from: `"Faculty Milestone Manager" <${process.env.SMTP_USER || 'hanamgharsarthak@gmail.com'}>`,
+          to: f.email,
+          subject: 'Faculty Milestone Manager Reminder',
+          text: emailBody
+        });
+        console.log(`[Email Sent over Live SMTP to ${f.email}]:`, info.response || 'Success');
       }
       sentCount++;
     }
@@ -2228,24 +2224,34 @@ cron.schedule('0 9 1 * *', async () => {
 });
 
 // --- Manual Reminder Triggers ---
-app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), (req, res) => {
-  sendMonthlyReminders().catch(err => console.error('[Background Email Error]:', err.message));
-  return res.json({
-    success: true,
-    count: 1,
-    message: 'Monthly email reminder dispatch started! Faculty inboxes will receive notifications shortly.',
-    smtpActive: true
-  });
+app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
+  try {
+    const count = await sendMonthlyReminders();
+    return res.json({
+      success: true,
+      count,
+      message: `Successfully sent ${count} email reminder(s) to live inboxes via Gmail SMTP.`,
+      smtpActive: true
+    });
+  } catch (err) {
+    console.error('Send reminders all error:', err);
+    return res.status(500).json({ success: false, error: 'Email sending failed: ' + (err.message || '') });
+  }
 });
 
-app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), (req, res) => {
-  sendMonthlyReminders(req.params.facultyId).catch(err => console.error('[Background Email Error]:', err.message));
-  return res.json({
-    success: true,
-    count: 1,
-    message: 'Faculty reminder email dispatch started! Check faculty inbox shortly.',
-    smtpActive: true
-  });
+app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), async (req, res) => {
+  try {
+    const count = await sendMonthlyReminders(req.params.facultyId);
+    return res.json({
+      success: true,
+      count,
+      message: 'Successfully sent email reminder to live inbox via Gmail SMTP.',
+      smtpActive: true
+    });
+  } catch (err) {
+    console.error('Send reminder error:', err);
+    return res.status(500).json({ success: false, error: 'Email sending failed: ' + (err.message || '') });
+  }
 });
 
 // Scheduled to run at 9 AM on days 28-31 every month.
