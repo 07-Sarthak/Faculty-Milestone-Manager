@@ -3,6 +3,8 @@ import { BookOpen, User, Briefcase, FileText, Award, CheckCircle, RefreshCw, Ale
 import { useForm } from '../context/FormContext';
 import { useState } from 'react';
 
+import { API_BASE } from '../api/config';
+
 const Layout = () => {
   const { saveStatus, data } = useForm();
   const location = useLocation();
@@ -122,10 +124,13 @@ const Layout = () => {
               const Icon = item.icon;
               
               if (item.isExternal) {
+                const token = localStorage.getItem('fmm_token') || '';
+                const tokenQuery = token ? `?token=${encodeURIComponent(token)}` : '';
+                const reportUrl = API_BASE ? `${API_BASE}${item.to}${tokenQuery}` : `${item.to}${tokenQuery}`;
                 return (
                   <a
                     key={item.to}
-                    href={item.to}
+                    href={reportUrl}
                     className="group flex items-center px-4 py-3 text-sm font-semibold rounded-xl text-slate-200 hover:text-white hover:bg-red-900/40 border border-transparent hover:border-red-700/40 transition-colors"
                   >
                     <Icon className="mr-3 h-5 w-5 text-red-300 group-hover:text-white" />

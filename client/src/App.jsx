@@ -32,6 +32,16 @@ function ProtectedRoute({ children }) {
   useEffect(() => {
     let isMounted = true;
     const token = localStorage.getItem('fmm_token');
+    const savedUser = localStorage.getItem('fmm_user');
+
+    if (!token && !savedUser) {
+      if (isMounted) {
+        setIsAuthenticated(false);
+        setChecking(false);
+      }
+      return;
+    }
+
     const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
     fetch(`${API_BASE}/api/appraisal/summary`, { credentials: 'include', headers })
@@ -44,18 +54,20 @@ function ProtectedRoute({ children }) {
           if (data && data.user) {
             localStorage.setItem('fmm_user', JSON.stringify({ email: data.user.email, role: data.user.role }));
             setIsAuthenticated(true);
+          } else if (token || savedUser) {
+            setIsAuthenticated(true);
           } else {
-            localStorage.removeItem('fmm_user');
-            localStorage.removeItem('fmm_token');
             setIsAuthenticated(false);
           }
         }
       })
       .catch(() => {
         if (isMounted) {
-          localStorage.removeItem('fmm_user');
-          localStorage.removeItem('fmm_token');
-          setIsAuthenticated(false);
+          if (token || savedUser) {
+            setIsAuthenticated(true);
+          } else {
+            setIsAuthenticated(false);
+          }
         }
       })
       .finally(() => {
