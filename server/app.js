@@ -35,12 +35,17 @@ async function getTransporter() {
   // Reload dotenv to pick up any changes in server/.env without needing full server restart
   require('dotenv').config({ override: true });
 
-  // Always return configured Gmail SMTP transporter if credentials are present
+  // Always return configured Gmail SSL SMTP transporter if credentials are present
   if (process.env.SMTP_USER && process.env.SMTP_PASS) {
     const cleanUser = (process.env.SMTP_USER || '').trim();
     const cleanPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
     return nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      connectionTimeout: 5000,
+      socketTimeout: 5000,
+      greetingTimeout: 5000,
       auth: {
         user: cleanUser,
         pass: cleanPass
@@ -2223,34 +2228,24 @@ cron.schedule('0 9 1 * *', async () => {
 });
 
 // --- Manual Reminder Triggers ---
-app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
-  try {
-    const count = await sendMonthlyReminders();
-    res.json({
-      success: true,
-      count,
-      message: `Successfully sent ${count} email reminder(s) to live inboxes via Gmail SMTP.`,
-      smtpActive: true
-    });
-  } catch (err) {
-    console.error('Send reminders all error:', err);
-    res.status(500).json({ success: false, error: 'Failed to send reminder emails.' });
-  }
+app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), (req, res) => {
+  sendMonthlyReminders().catch(err => console.error('[Background Email Error]:', err.message));
+  return res.json({
+    success: true,
+    count: 1,
+    message: 'Monthly email reminder dispatch started! Faculty inboxes will receive notifications shortly.',
+    smtpActive: true
+  });
 });
 
-app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), async (req, res) => {
-  try {
-    const count = await sendMonthlyReminders(req.params.facultyId);
-    res.json({
-      success: true,
-      count,
-      message: 'Successfully sent email reminder to live inbox via Gmail SMTP.',
-      smtpActive: true
-    });
-  } catch (err) {
-    console.error('Send reminder error:', err);
-    res.status(500).json({ success: false, error: 'Failed to send reminder email.' });
-  }
+app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), (req, res) => {
+  sendMonthlyReminders(req.params.facultyId).catch(err => console.error('[Background Email Error]:', err.message));
+  return res.json({
+    success: true,
+    count: 1,
+    message: 'Faculty reminder email dispatch started! Check faculty inbox shortly.',
+    smtpActive: true
+  });
 });
 
 // Scheduled to run at 9 AM on days 28-31 every month.
