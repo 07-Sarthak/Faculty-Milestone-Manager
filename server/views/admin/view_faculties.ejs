@@ -147,7 +147,8 @@
         });
         
         try {
-            const response = await fetch(`/admin/api/send-reminder/${facultyId}`, { method: 'POST' });
+            const tokenQuery = window.location.search || '';
+            const response = await fetch(`/admin/api/send-reminder/${facultyId}${tokenQuery}`, { method: 'POST' });
             const data = await response.json();
             if (data.success) {
                 Swal.fire({
@@ -205,7 +206,8 @@
         });
 
         try {
-            const response = await fetch('/admin/api/send-reminder/all', { method: 'POST' });
+            const tokenQuery = window.location.search || '';
+            const response = await fetch(`/admin/api/send-reminder/all${tokenQuery}`, { method: 'POST' });
             const data = await response.json();
             if (data.success) {
                 Swal.fire({
