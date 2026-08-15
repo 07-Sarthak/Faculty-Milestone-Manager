@@ -318,6 +318,15 @@ const requireRole = (role) => (req, res, next) => {
 // --- Authentication Routes ---
 
 app.get(['/', '/login'], (req, res) => {
+  const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL;
+  if (req.path === '/login') {
+    if (req.session) {
+      req.session.destroy(() => {});
+    }
+    res.clearCookie('token', { path: '/' });
+    res.clearCookie('token', { path: '/', sameSite: isProduction ? 'none' : 'lax', secure: isProduction });
+    res.clearCookie('connect.sid', { path: '/' });
+  }
   res.sendFile(path.join(__dirname, 'public', 'appraisal', 'index.html'));
 });
 
@@ -470,11 +479,16 @@ app.post(['/register', '/api/register'], async (req, res) => {
 
 
 app.all(['/logout', '/api/logout'], (req, res) => {
+  const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL;
   if (req.session) {
     req.session.destroy(() => {});
   }
   res.clearCookie('connect.sid', { path: '/' });
   res.clearCookie('connect.sid');
+  res.clearCookie('token', { path: '/' });
+  res.clearCookie('token');
+  res.clearCookie('token', { path: '/', sameSite: isProduction ? 'none' : 'lax', secure: isProduction });
+
   const isJson = req.path.startsWith('/api/') && (req.headers.accept?.includes('application/json') || req.headers['content-type']?.includes('application/json'));
   if (isJson) {
     return res.json({ success: true, message: 'Logged out successfully.' });
