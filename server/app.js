@@ -1409,9 +1409,8 @@ app.get('/faculty/report/pdf', requireAuth, async (req, res) => {
         return res.send(pdfBuffer);
       } catch (pErr) {
         console.error('Puppeteer preview failure:', pErr.message);
-        // Fallback to HTML preview with auto-print script
-        const printHtml = html + '<script>window.onload = function() { window.print(); };</script>';
-        return res.send(printHtml);
+        // Serve clean HTML report preview without window flashing
+        return res.send(html);
       } finally {
         if (browser) await browser.close();
       }
@@ -1462,10 +1461,9 @@ app.get('/faculty/report/download', requireAuth, async (req, res) => {
         return res.send(pdfBuffer);
       } catch (pe) {
         console.error('Puppeteer download failure:', pe.message);
-        // Fallback: Return HTML report formatted for PDF printing
+        // Serve clean HTML report document formatted for saving
         res.setHeader('Content-Type', 'text/html');
-        const printHtml = html + '<script>window.onload = function() { window.print(); };</script>';
-        return res.send(printHtml);
+        return res.send(html);
       } finally {
         if (browser) await browser.close();
       }
