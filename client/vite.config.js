@@ -7,7 +7,16 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   build: {
     outDir: 'dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 1600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          lucide: ['lucide-react']
+        }
+      }
+    }
   },
   server: {
     port: 5173,

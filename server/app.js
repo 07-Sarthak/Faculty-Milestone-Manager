@@ -196,7 +196,7 @@ app.use(async (req, res, next) => {
     return next();
   }
 
-  // Auto-authenticate JWT token from Authorization header, query parameter, or cookies
+  // Auto-authenticate JWT token from Authorization header, query parameter, or HTTP cookie header
   if (!req.session || !req.session.user) {
     let token = null;
     const authHeader = req.headers.authorization;
@@ -204,8 +204,12 @@ app.use(async (req, res, next) => {
       token = authHeader.split(' ')[1];
     } else if (req.query && req.query.token) {
       token = req.query.token;
-    } else if (req.cookies && req.cookies.token) {
-      token = req.cookies.token;
+    } else {
+      const cookieHeader = req.headers.cookie || '';
+      const tokenMatch = cookieHeader.match(/(?:^|;\s*)token=([^;]*)/);
+      if (tokenMatch) {
+        token = decodeURIComponent(tokenMatch[1]);
+      }
     }
 
     if (token) {
@@ -367,6 +371,13 @@ app.post(['/login', '/api/login'], async (req, res) => {
 
     req.session.user = { id: user.id, email: user.email, role: user.role, token };
     req.session.selectedYearId = null;
+
+    res.cookie('token', token, {
+      maxAge: 24 * 60 * 60 * 1000,
+      httpOnly: false,
+      sameSite: isProduction ? 'none' : 'lax',
+      secure: isProduction
+    });
 
     req.session.save((err) => {
       if (isJson) {
