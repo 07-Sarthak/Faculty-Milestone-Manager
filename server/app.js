@@ -2115,24 +2115,34 @@ cron.schedule('0 9 1 * *', async () => {
 });
 
 // --- Manual Reminder Triggers ---
-app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), (req, res) => {
-  sendMonthlyReminders().catch(err => console.error('[Background Reminder Error]:', err.message));
-  res.json({
-    success: true,
-    count: 1,
-    message: 'Monthly email reminders dispatched in the background! Check faculty inboxes shortly.',
-    smtpActive: true
-  });
+app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
+  try {
+    const count = await sendMonthlyReminders();
+    res.json({
+      success: true,
+      count,
+      message: `Successfully sent ${count} email reminder(s) to live inboxes via Gmail SMTP.`,
+      smtpActive: true
+    });
+  } catch (err) {
+    console.error('Send reminders all error:', err);
+    res.status(500).json({ success: false, error: 'Failed to send reminder emails.' });
+  }
 });
 
-app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), (req, res) => {
-  sendMonthlyReminders(req.params.facultyId).catch(err => console.error('[Background Reminder Error]:', err.message));
-  res.json({
-    success: true,
-    count: 1,
-    message: 'Faculty reminder email dispatched in the background! Check faculty inbox shortly.',
-    smtpActive: true
-  });
+app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), async (req, res) => {
+  try {
+    const count = await sendMonthlyReminders(req.params.facultyId);
+    res.json({
+      success: true,
+      count,
+      message: 'Successfully sent email reminder to live inbox via Gmail SMTP.',
+      smtpActive: true
+    });
+  } catch (err) {
+    console.error('Send reminder error:', err);
+    res.status(500).json({ success: false, error: 'Failed to send reminder email.' });
+  }
 });
 
 // Scheduled to run at 9 AM on days 28-31 every month.
