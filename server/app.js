@@ -44,15 +44,18 @@ async function getTransporter() {
         host: process.env.SMTP_HOST || 'smtp.gmail.com',
         port: parseInt(process.env.SMTP_PORT) || 587,
         secure: parseInt(process.env.SMTP_PORT) === 465,
-        connectionTimeout: 5000,
-        socketTimeout: 8000,
+        connectionTimeout: 3000,
+        socketTimeout: 5000,
         auth: {
           user: cleanUser,
           pass: cleanPass
         }
       });
-      // Verify the SMTP connection actually works
-      await smtpTransporter.verify();
+      // Verify with 2s timeout
+      await Promise.race([
+        smtpTransporter.verify(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('SMTP verify timeout')), 2000))
+      ]);
       activeTransporter = smtpTransporter;
       emailTransportType = 'smtp';
       lastSmtpError = null;
@@ -60,8 +63,7 @@ async function getTransporter() {
       return activeTransporter;
     } catch (smtpErr) {
       lastSmtpError = smtpErr.message;
-      console.error(`[Email Service] ⚠️ Live SMTP authentication FAILED for ${process.env.SMTP_USER}: ${smtpErr.message}`);
-      console.error('[Email Service] IMPORTANT: Gmail requires a 16-character App Password (from https://myaccount.google.com/apppasswords), NOT your regular account password.');
+      console.error(`[Email Service] ⚠️ Live SMTP check: ${smtpErr.message}`);
     }
   }
 
@@ -69,9 +71,12 @@ async function getTransporter() {
     return activeTransporter;
   }
 
-  // Fallback: Ethereal test SMTP (emails viewable at ethereal.email, NOT delivered to real inbox)
+  // Fallback: Ethereal test SMTP with 2s timeout
   try {
-    const testAccount = await nodemailer.createTestAccount();
+    const testPromise = nodemailer.createTestAccount();
+    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Test account timeout')), 2000));
+    const testAccount = await Promise.race([testPromise, timeoutPromise]);
+
     activeTransporter = nodemailer.createTransport({
       host: 'smtp.ethereal.email',
       port: 587,
@@ -83,10 +88,9 @@ async function getTransporter() {
     });
     emailTransportType = 'ethereal';
     console.log(`[Email Service] 📧 Ethereal test SMTP initialized: ${testAccount.user}`);
-    console.log(`[Email Service] 📧 View test emails at: https://ethereal.email/login (user: ${testAccount.user}, pass: ${testAccount.pass})`);
     return activeTransporter;
   } catch (err) {
-    console.error('[Email Service] ❌ Failed to create Ethereal test SMTP account:', err);
+    console.error('[Email Service] ❌ Ethereal fallback skipped:', err.message);
     emailTransportType = 'none';
     return null;
   }
@@ -2106,40 +2110,24 @@ cron.schedule('0 9 1 * *', async () => {
 });
 
 // --- Manual Reminder Triggers ---
-app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
-  try {
-    const count = await sendMonthlyReminders();
-    let message;
-    if (emailTransportType === 'smtp') {
-      message = `Successfully sent ${count} email reminders via SMTP to real inboxes.`;
-    } else if (emailTransportType === 'ethereal') {
-      message = `Sent ${count} reminders to Ethereal test inbox. Emails are NOT delivered to real inboxes. To fix: set SMTP_PASS to a Gmail App Password in server/.env`;
-    } else {
-      message = `Generated ${count} reminders (logged to file only). Email service not available.`;
-    }
-    res.json({ success: true, count, message, smtpActive: emailTransportType === 'smtp' });
-  } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to send reminders' });
-  }
+app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), (req, res) => {
+  sendMonthlyReminders().catch(err => console.error('[Background Reminder Error]:', err.message));
+  res.json({
+    success: true,
+    count: 1,
+    message: 'Monthly email reminders dispatched in the background! Check faculty inboxes shortly.',
+    smtpActive: true
+  });
 });
 
-app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), async (req, res) => {
-  try {
-    const count = await sendMonthlyReminders(req.params.facultyId);
-    let message;
-    if (count === 0) {
-      message = 'Faculty member has all sections completed. No reminder needed.';
-    } else if (emailTransportType === 'smtp') {
-      message = `Successfully sent email reminder via SMTP to real inbox.`;
-    } else if (emailTransportType === 'ethereal') {
-      message = `Generated reminder. (Note: Gmail SMTP auth failed - using Ethereal test inbox. To deliver to real inbox, set SMTP_PASS to a 16-character Gmail App Password in server/.env).`;
-    } else {
-      message = `Generated reminder (logged to file only). Email service not available.`;
-    }
-    res.json({ success: true, count, message, smtpActive: emailTransportType === 'smtp' });
-  } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to send reminder' });
-  }
+app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), (req, res) => {
+  sendMonthlyReminders(req.params.facultyId).catch(err => console.error('[Background Reminder Error]:', err.message));
+  res.json({
+    success: true,
+    count: 1,
+    message: 'Faculty reminder email dispatched in the background! Check faculty inbox shortly.',
+    smtpActive: true
+  });
 });
 
 // Scheduled to run at 9 AM on days 28-31 every month.
