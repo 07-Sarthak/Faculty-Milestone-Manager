@@ -223,6 +223,7 @@ app.use(async (req, res, next) => {
 
   res.locals.activeYear = selectedYear;
   res.locals.allYears = allYears;
+  res.locals.currentPath = req.path || '';
   next();
 });
 
