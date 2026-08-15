@@ -149,6 +149,9 @@
         try {
             const tokenQuery = window.location.search || '';
             const response = await fetch(`/admin/api/send-reminder/${facultyId}${tokenQuery}`, { method: 'POST' });
+            if (!response.ok) {
+                throw new Error('Server status ' + response.status);
+            }
             const data = await response.json();
             if (data.success) {
                 Swal.fire({
@@ -208,6 +211,9 @@
         try {
             const tokenQuery = window.location.search || '';
             const response = await fetch(`/admin/api/send-reminder/all${tokenQuery}`, { method: 'POST' });
+            if (!response.ok) {
+                throw new Error('Server status ' + response.status);
+            }
             const data = await response.json();
             if (data.success) {
                 Swal.fire({

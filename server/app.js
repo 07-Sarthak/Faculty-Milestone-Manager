@@ -2057,16 +2057,22 @@ K. J. Somaiya Institute of Technology`;
         const logPath = path.join(__dirname, 'uploads', 'email_logs.txt');
         fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] To: ${f.email}\nSubject: Faculty Milestone Manager Reminder\nBody:\n${emailBody}\n=====================\n`);
 
-        // Send mail via configured SMTP or Ethereal test transport
+        // Send mail via configured SMTP or Ethereal test transport with 3s timeout
         const mailTransporter = await getTransporter();
         if (mailTransporter) {
           try {
-            const info = await mailTransporter.sendMail({
+            const sendPromise = mailTransporter.sendMail({
               from: `"Faculty Milestone Manager" <${process.env.SMTP_USER || 'no-reply@ethereal.email'}>`,
               to: f.email,
               subject: 'Faculty Milestone Manager Reminder',
               text: emailBody
             });
+
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error('SMTP timeout (3s limit reached)')), 3000)
+            );
+
+            const info = await Promise.race([sendPromise, timeoutPromise]);
             const previewUrl = nodemailer.getTestMessageUrl(info);
             if (previewUrl) {
               console.log(`[Email Sent to Ethereal Live Test Inbox]: ${previewUrl}`);
