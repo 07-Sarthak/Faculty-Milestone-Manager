@@ -1365,31 +1365,40 @@ app.get('/faculty/report/pdf', requireAuth, async (req, res) => {
       // Launch headless Chrome via Puppeteer to convert HTML -> PDF
       let browser;
       try {
-        browser = await puppeteer.launch({
-          headless: true,
-          args: ['--no-sandbox', '--disable-setuid-sandbox']
-        });
+        const puppeteerArgs = [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+          '--no-first-run',
+          '--no-zygote',
+          '--single-process'
+        ];
+        const launchOptions = { headless: 'new', args: puppeteerArgs };
+        if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+          launchOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
+        }
+
+        browser = await puppeteer.launch(launchOptions);
         const page = await browser.newPage();
         await page.setContent(html, { waitUntil: 'networkidle0' });
-        const pdfBuffer = await page.pdf({
-          format: 'A4',
-          printBackground: true
-        });
+        const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
         
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', 'inline; filename="FMM_Report_' + data.yearLabel + '.pdf"');
         return res.send(pdfBuffer);
       } catch (pErr) {
-        console.error('Puppeteer failure:', pErr);
-        // Fallback to inline HTML preview if Puppeteer fails
-        return res.send(html);
+        console.error('Puppeteer preview failure:', pErr.message);
+        // Fallback to HTML preview with auto-print script
+        const printHtml = html + '<script>window.onload = function() { window.print(); };</script>';
+        return res.send(printHtml);
       } finally {
         if (browser) await browser.close();
       }
     });
   } catch (err) {
     console.error(err);
-    res.status(500).send('Error building PDF report');
+    res.status(500).send('Error building report preview');
   }
 });
 
@@ -1409,10 +1418,21 @@ app.get('/faculty/report/download', requireAuth, async (req, res) => {
       
       let browser;
       try {
-        browser = await puppeteer.launch({
-          headless: true,
-          args: ['--no-sandbox', '--disable-setuid-sandbox']
-        });
+        const puppeteerArgs = [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+          '--no-first-run',
+          '--no-zygote',
+          '--single-process'
+        ];
+        const launchOptions = { headless: 'new', args: puppeteerArgs };
+        if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+          launchOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
+        }
+
+        browser = await puppeteer.launch(launchOptions);
         const page = await browser.newPage();
         await page.setContent(html, { waitUntil: 'networkidle0' });
         const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
@@ -1420,9 +1440,12 @@ app.get('/faculty/report/download', requireAuth, async (req, res) => {
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', 'attachment; filename="FMM_Report_' + data.yearLabel + '.pdf"');
         return res.send(pdfBuffer);
-      } catch(pe) {
-        console.error(pe);
-        return res.status(500).send('Puppeteer PDF generation failed.');
+      } catch (pe) {
+        console.error('Puppeteer download failure:', pe.message);
+        // Fallback: Return HTML report formatted for PDF printing
+        res.setHeader('Content-Type', 'text/html');
+        const printHtml = html + '<script>window.onload = function() { window.print(); };</script>';
+        return res.send(printHtml);
       } finally {
         if (browser) await browser.close();
       }
