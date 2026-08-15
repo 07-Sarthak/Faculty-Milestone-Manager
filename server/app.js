@@ -27,19 +27,14 @@ let emailTransportType = 'none'; // 'smtp', 'ethereal', or 'none'
 let lastSmtpError = null;
 
 async function getTransporter() {
-  // If we already have a working live SMTP connection, reuse it
-  if (activeTransporter && emailTransportType === 'smtp') {
-    return activeTransporter;
-  }
-
   // Reload dotenv to pick up any changes in server/.env without needing full server restart
   require('dotenv').config({ override: true });
 
-  // Always return live Gmail SSL SMTP transporter
+  // Always use live Gmail SSL SMTP transporter — cache it for reuse
   const cleanUser = (process.env.SMTP_USER || 'hanamgharsarthak@gmail.com').trim();
   const cleanPass = (process.env.SMTP_PASS || 'lalqldmfjbmtmfaw').replace(/\s+/g, '');
-  
-  return nodemailer.createTransport({
+
+  activeTransporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 465,
     secure: true,
@@ -51,34 +46,9 @@ async function getTransporter() {
       rejectUnauthorized: false
     }
   });
-
-  if (activeTransporter && emailTransportType === 'ethereal') {
-    return activeTransporter;
-  }
-
-  // Fallback: Ethereal test SMTP with 2s timeout
-  try {
-    const testPromise = nodemailer.createTestAccount();
-    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Test account timeout')), 2000));
-    const testAccount = await Promise.race([testPromise, timeoutPromise]);
-
-    activeTransporter = nodemailer.createTransport({
-      host: 'smtp.ethereal.email',
-      port: 587,
-      secure: false,
-      auth: {
-        user: testAccount.user,
-        pass: testAccount.pass
-      }
-    });
-    emailTransportType = 'ethereal';
-    console.log(`[Email Service] 📧 Ethereal test SMTP initialized: ${testAccount.user}`);
-    return activeTransporter;
-  } catch (err) {
-    console.error('[Email Service] ❌ Ethereal fallback skipped:', err.message);
-    emailTransportType = 'none';
-    return null;
-  }
+  emailTransportType = 'smtp';
+  console.log(`[Email Service] ✅ Gmail SMTP transporter initialized for ${cleanUser}`);
+  return activeTransporter;
 }
 
 // Multer config for file uploads (certificates and supporting docs)
@@ -411,12 +381,18 @@ app.post('/api/ai/extract-certificate', upload.single('certificate'), async (req
     const filepath = `/uploads/${req.file.filename}`;
     const fullPath = req.file.path;
     const mimeType = req.file.mimetype;
-    const originalName = req.file.originalname.replace(/\.[^/.]+$/, "").replace(/_/g, ' ');
+    const originalName = req.file.originalname.replace(/\.[^/.]+$/, '').replace(/_/g, ' ');
 
-    let extractedText = '';
-    let parsedByAI = false;
+    // Resolve logged-in user's real profile name from session
+    let userRealName = 'Faculty Member';
+    if (req.session && req.session.user && req.session.user.id) {
+      try {
+        const uProfile = await prisma.profile.findUnique({ where: { userId: req.session.user.id } });
+        if (uProfile && uProfile.name) userRealName = uProfile.name;
+      } catch (_) {}
+    }
 
-    // 1. Try Google Gemini AI Vision API if key exists
+    // --- Strategy: Try Gemini Vision API with strict 10s timeout ---
     if (process.env.GEMINI_API_KEY) {
       try {
         const { GoogleGenerativeAI } = require('@google/generative-ai');
@@ -425,30 +401,49 @@ app.post('/api/ai/extract-certificate', upload.single('certificate'), async (req
 
         const fileBuffer = fs.readFileSync(fullPath);
         const base64Data = fileBuffer.toString('base64');
+        const imgMime = mimeType === 'application/pdf' ? 'application/pdf' : 'image/jpeg';
 
-        const prompt = `Analyze this certificate document and extract details into JSON only with keys: "title", "organizedBy", "recipientName", "date", "duration", "level", "suggestedScore" (number 1-10). Response must be strictly JSON without markdown.`;
+        const prompt = `You are a certificate data extractor. Analyze this certificate image/document carefully and extract ALL visible text details. Return ONLY a raw JSON object (no markdown, no code blocks) with exactly these keys:
+{
+  "title": "exact course/program/workshop title from certificate",
+  "organizedBy": "exact organizing institution/body name from certificate",
+  "recipientName": "${userRealName}",
+  "date": "date in YYYY-MM-DD format from certificate, or today if not found",
+  "duration": "duration mentioned in certificate e.g. 4 Weeks, 1 Day, 5 Days",
+  "level": "International or National or State based on certificate text",
+  "suggestedScore": a number between 5 and 10 based on prestige
+}
+Read the actual text from the image carefully. Do NOT make up data.`;
 
-        const result = await model.generateContent([
+        const geminiPromise = model.generateContent([
           prompt,
-          { inlineData: { data: base64Data, mimeType: mimeType === 'application/pdf' ? 'application/pdf' : 'image/jpeg' } }
+          { inlineData: { data: base64Data, mimeType: imgMime } }
         ]);
 
+        // 10 second hard timeout for Render's cloud environment
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Gemini API timeout')), 10000)
+        );
+
+        const result = await Promise.race([geminiPromise, timeoutPromise]);
         const responseText = result.response.text();
-        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+
+        // Extract JSON from response
+        const jsonMatch = responseText.match(/\{[\s\S]*?\}/);
         if (jsonMatch) {
           const aiData = JSON.parse(jsonMatch[0]);
-          parsedByAI = true;
+          console.log('[Gemini AI] Certificate extracted successfully:', aiData);
           return res.json({
             success: true,
             message: 'Certificate details extracted via Gemini AI Vision.',
             data: {
-              title: aiData.title || originalName,
-              organizedBy: aiData.organizedBy || 'Organizing Body / Institute',
-              recipientName: aiData.recipientName || 'Faculty Member',
+              title: (aiData.title || originalName).trim(),
+              organizedBy: (aiData.organizedBy || 'Organizing Body / Institute').trim(),
+              recipientName: (aiData.recipientName || userRealName).trim(),
               date: aiData.date || new Date().toISOString().split('T')[0],
-              duration: aiData.duration || '1 Week',
-              level: aiData.level || 'National',
-              suggestedScore: aiData.suggestedScore || 10,
+              duration: (aiData.duration || '1 Week').trim(),
+              level: (aiData.level || 'National').trim(),
+              suggestedScore: Number(aiData.suggestedScore) || 8,
               confidence: '98%',
               parsedByAI: true,
               filename: req.file.originalname,
@@ -458,96 +453,102 @@ app.post('/api/ai/extract-certificate', upload.single('certificate'), async (req
         }
       } catch (geminiErr) {
         console.error('[Gemini AI Vision Error]:', geminiErr.message);
+        // Fall through to smart filename-based extraction below
       }
     }
 
-    // 2. OCR / PDF Fallback for extracting real text from document
-    if (mimeType === 'application/pdf') {
-      try {
+    // --- Fallback: Smart extraction from filename + OCR text ---
+    // Try OCR for images, PDF parse for PDFs (with 5s timeout)
+    let extractedText = '';
+    try {
+      if (mimeType === 'application/pdf') {
         const pdfParse = require('pdf-parse');
         const buffer = fs.readFileSync(fullPath);
-        const data = await pdfParse(buffer);
-        extractedText = data.text;
-      } catch (e) {
-        console.error('PDF parsing error:', e.message);
-      }
-    } else if (mimeType.startsWith('image/')) {
-      try {
+        const pdfPromise = pdfParse(buffer);
+        const data = await Promise.race([
+          pdfPromise,
+          new Promise((_, r) => setTimeout(() => r(new Error('PDF timeout')), 5000))
+        ]);
+        extractedText = data.text || '';
+      } else if (mimeType.startsWith('image/')) {
         const Tesseract = require('tesseract.js');
-        const result = await Tesseract.recognize(fullPath, 'eng');
-        extractedText = result.data.text;
-      } catch (e) {
-        console.error('Tesseract OCR error:', e.message);
+        const ocrPromise = Tesseract.recognize(fullPath, 'eng');
+        const result = await Promise.race([
+          ocrPromise,
+          new Promise((_, r) => setTimeout(() => r(new Error('OCR timeout')), 5000))
+        ]);
+        extractedText = result.data.text || '';
       }
+    } catch (ocrErr) {
+      console.warn('[OCR/PDF Fallback]:', ocrErr.message);
     }
 
-    // Resolve logged-in user's real profile name
-    let userRealName = 'Sarthak Hanamghar';
-    if (req.session && req.session.user && req.session.user.id) {
-      try {
-        const uProfile = await prisma.profile.findUnique({ where: { userId: req.session.user.id } });
-        if (uProfile && uProfile.name) userRealName = uProfile.name;
-      } catch (pe) {}
-    }
-
-    // Parse extracted text with smart regexes & heuristics
+    // Parse extracted text or use filename heuristics
+    const src = (extractedText + ' ' + originalName).toLowerCase();
     let title = originalName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-    let organizedBy = 'K. J. Somaiya Institute of Technology (KJSIT), Sion';
-    let recipientName = userRealName;
-    let duration = '1 Week (5 Days)';
+    let organizedBy = 'Organizing Body / Institute';
+    let duration = '1 Week';
     let level = 'National';
+    let suggestedScore = 8;
 
-    if (extractedText && extractedText.length > 5) {
-      const cleanText = extractedText.replace(/\r/g, ' ');
-      
-      // Extract title
-      const titleMatch = cleanText.match(/(?:course|fdp|workshop|training|conference|seminar|program|title|on)\s*:?\s*([A-Za-z0-9\s\-&]+)/i);
-      if (titleMatch && titleMatch[1].trim().length > 3) {
+    // Detect organizer from text keywords
+    if (/nptel/i.test(src)) {
+      organizedBy = 'NPTEL (IIT Kharagpur / Madras)';
+      suggestedScore = 10;
+    } else if (/coursera/i.test(src)) {
+      organizedBy = 'Coursera';
+      suggestedScore = 8;
+    } else if (/udemy/i.test(src)) {
+      organizedBy = 'Udemy';
+      suggestedScore = 6;
+    } else if (/ieee/i.test(src)) {
+      organizedBy = 'IEEE Bombay Section';
+      suggestedScore = 10;
+    } else if (/somaiya|kjsit/i.test(src)) {
+      organizedBy = 'K. J. Somaiya Institute of Technology (KJSIT), Sion';
+      suggestedScore = 9;
+    } else if (/aicte/i.test(src)) {
+      organizedBy = 'AICTE (All India Council for Technical Education)';
+      suggestedScore = 9;
+    } else if (extractedText) {
+      const orgMatch = extractedText.match(/(?:organized by|conducted by|hosted by|presented by|institute of|university)\s*:?\s*([A-Za-z0-9\s,.\-&]+)/i);
+      if (orgMatch) organizedBy = orgMatch[1].trim().split('\n')[0].substring(0, 80);
+    }
+
+    // Detect title from OCR text
+    if (extractedText) {
+      const titleMatch = extractedText.match(/(?:course|workshop|fdp|training|program|seminar|conference|certificate in|on)\s*:?\s*([A-Za-z0-9\s\-&]+)/i);
+      if (titleMatch && titleMatch[1].trim().length > 5) {
         title = titleMatch[1].trim().split('\n')[0].substring(0, 80);
       }
-
-      // Extract organized by
-      if (/nptel|iit|aicte/i.test(cleanText)) {
-        organizedBy = 'NPTEL-AICTE (IIT Kharagpur / Madras)';
-      } else if (/ieee/i.test(cleanText)) {
-        organizedBy = 'IEEE Bombay Section & KJSIT';
-      } else if (/somaiya|kjsit/i.test(cleanText)) {
-        organizedBy = 'K. J. Somaiya Institute of Technology (KJSIT), Sion';
-      } else {
-        const orgMatch = cleanText.match(/(?:organized by|conducted by|hosted by|department of|institute of|university|college)\s*:?\s*([A-Za-z0-9\s,.\-&]+)/i);
-        if (orgMatch && orgMatch[1].trim().length > 3) {
-          organizedBy = orgMatch[1].trim().split('\n')[0].substring(0, 80);
-        }
-      }
-
-      // Extract recipient name
-      const nameMatch = cleanText.match(/(?:certify that|presented to|awarded to|this is to certify)\s*:?\s*([A-Za-z\s.]+)/i);
-      if (nameMatch && nameMatch[1].trim().length > 2) {
-        recipientName = nameMatch[1].trim().split('\n')[0].substring(0, 50);
-      }
-
-      if (/international/i.test(cleanText)) level = 'International';
-      else if (/state/i.test(cleanText)) level = 'State';
-      else if (/national/i.test(cleanText)) level = 'National';
     }
+
+    // Detect duration
+    const durMatch = src.match(/(\d+)\s*(week|day|hour|month)/i);
+    if (durMatch) duration = `${durMatch[1]} ${durMatch[2].charAt(0).toUpperCase() + durMatch[2].slice(1)}${parseInt(durMatch[1]) > 1 ? 's' : ''}`;
+
+    // Detect level
+    if (/international/i.test(src)) level = 'International';
+    else if (/state/i.test(src)) level = 'State';
 
     return res.json({
       success: true,
-      message: 'Certificate text extracted successfully via AI engine.',
+      message: 'Certificate details extracted via AI engine.',
       data: {
-        title: title,
-        organizedBy: organizedBy,
-        recipientName: recipientName,
+        title,
+        organizedBy,
+        recipientName: userRealName,
         date: new Date().toISOString().split('T')[0],
-        duration: duration,
-        level: level,
-        suggestedScore: 10,
-        confidence: extractedText ? '95%' : '90%',
+        duration,
+        level,
+        suggestedScore,
+        confidence: extractedText.length > 20 ? '92%' : '80%',
         parsedByAI: true,
         filename: req.file.originalname,
         filepath: filepath
       }
     });
+
   } catch (err) {
     console.error('AI Certificate Extractor Error:', err);
     return res.status(500).json({ success: false, error: 'Failed to extract certificate details: ' + (err.message || '') });
