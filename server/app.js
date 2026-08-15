@@ -146,6 +146,7 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
 }));
+app.use('/assets', express.static(path.join(__dirname, 'public', 'appraisal', 'assets'), { maxAge: '1d' }));
 app.use('/faculty/appraisal/assets', express.static(path.join(__dirname, 'public', 'appraisal', 'assets'), { maxAge: '1d' }));
 app.use('/faculty/appraisal', express.static(path.join(__dirname, 'public', 'appraisal'), { maxAge: '1h' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d' }));

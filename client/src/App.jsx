@@ -97,6 +97,23 @@ function ProtectedRoute({ children }) {
 
 
 
+function IndexRedirect() {
+  const savedUser = localStorage.getItem('fmm_user');
+  const token = localStorage.getItem('fmm_token');
+  if (savedUser && token) {
+    try {
+      const parsed = JSON.parse(savedUser);
+      if (parsed.role === 'ADMIN') {
+        const tokenQuery = `?token=${encodeURIComponent(token)}`;
+        const adminUrl = API_BASE ? `${API_BASE}/admin/dashboard${tokenQuery}` : `/admin/dashboard${tokenQuery}`;
+        window.location.href = adminUrl;
+        return null;
+      }
+    } catch (e) {}
+  }
+  return <Navigate to="/dashboard" replace />;
+}
+
 function App() {
   return (
     <ToastProvider>
@@ -112,7 +129,7 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route index element={<Navigate to="/login" replace />} />
+              <Route index element={<IndexRedirect />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="part-a" element={<PartAForm />} />
               <Route path="part-b" element={<PartBForm />} />
