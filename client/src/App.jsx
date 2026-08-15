@@ -24,24 +24,7 @@ const getBasename = () => {
 };
 const routerBasename = getBasename();
 
-// Instant sync check for Admin role on root or dashboard path
-if (typeof window !== 'undefined') {
-  try {
-    const savedUser = localStorage.getItem('fmm_user');
-    const token = localStorage.getItem('fmm_token');
-    const pathname = window.location.pathname;
-    if (savedUser && token && (pathname === '/' || pathname === '/dashboard')) {
-      const parsed = JSON.parse(savedUser);
-      if (parsed && parsed.role === 'ADMIN') {
-        const tokenQuery = `?token=${encodeURIComponent(token)}`;
-        const adminTarget = API_BASE ? `${API_BASE}/admin/dashboard${tokenQuery}` : `/admin/dashboard${tokenQuery}`;
-        if (!window.location.pathname.startsWith('/admin')) {
-          window.location.replace(adminTarget);
-        }
-      }
-    }
-  } catch (e) {}
-}
+
 
 function ProtectedRoute({ children }) {
   const [checking, setChecking] = useState(true);
@@ -147,7 +130,7 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route index element={<IndexRedirect />} />
+              <Route index element={<Navigate to="/login" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="part-a" element={<PartAForm />} />
               <Route path="part-b" element={<PartBForm />} />

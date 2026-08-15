@@ -2042,7 +2042,7 @@ To generate a complete institute format appraisal report at the end of the year,
 Our records indicate the following sections remain incomplete for the current active Academic Year (${activeYear.label}):
 ${missing.map((section) => ` - ${section}`).join('\n')}
 
-Please log in to your dashboard to complete the entries: https://faculty-milestone-manager.onrender.com/login
+Please log in to your dashboard to complete the entries: https://faculty-milestone-manager-client.vercel.app/login
 
 Thank you,
 Faculty Milestone Manager Admin
