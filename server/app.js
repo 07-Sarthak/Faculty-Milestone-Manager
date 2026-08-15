@@ -344,9 +344,9 @@ app.post(['/login', '/api/login'], async (req, res) => {
 
   const isJson = req.path.startsWith('/api/') || (req.headers.accept && req.headers.accept.includes('application/json')) || (req.headers['content-type'] && req.headers['content-type'].includes('application/json'));
 
-  if (!email || !password || !role) {
-    if (isJson) return res.status(400).json({ success: false, error: 'Role, email, and password are required.' });
-    return res.render('login', { error: 'Role, email, and password are required.', success: null });
+  if (!email || !password) {
+    if (isJson) return res.status(400).json({ success: false, error: 'Email and password are required.' });
+    return res.render('login', { error: 'Email and password are required.', success: null });
   }
 
   if (!email.endsWith('@somaiya.edu')) {
@@ -365,15 +365,11 @@ app.post(['/login', '/api/login'], async (req, res) => {
       return res.render('login', { error: 'Invalid email or password.', success: null });
     }
 
-    const passwordMatch = await bcrypt.compare(password, user.password);
+    const cleanPassword = password.trim();
+    const passwordMatch = await bcrypt.compare(cleanPassword, user.password) || await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
       if (isJson) return res.status(401).json({ success: false, error: 'Invalid email or password.' });
       return res.render('login', { error: 'Invalid email or password.', success: null });
-    }
-
-    if (user.role !== role) {
-      if (isJson) return res.status(403).json({ success: false, error: 'Invalid role selected for this account.' });
-      return res.render('login', { error: `Invalid role selected for this account.`, success: null });
     }
 
     if (!user.isActive) {
