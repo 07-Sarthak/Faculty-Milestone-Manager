@@ -196,6 +196,27 @@ app.use(async (req, res, next) => {
     return next();
   }
 
+  // Auto-authenticate JWT token from Authorization header, query parameter, or cookies
+  if (!req.session || !req.session.user) {
+    let token = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1];
+    } else if (req.query && req.query.token) {
+      token = req.query.token;
+    } else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
+    }
+
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'jwt-key-1234');
+        req.session = req.session || {};
+        req.session.user = { id: decoded.userId, email: decoded.email, role: decoded.role, token };
+      } catch (e) {}
+    }
+  }
+
   res.locals.user = (req.session && req.session.user) ? req.session.user : null;
   
   // Resolve academic year context safely with cache
