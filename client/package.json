@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node -e \"const fs=require('fs'); const path=require('path'); const src=path.resolve('../server/public'); if(fs.existsSync(src)){ fs.cpSync(src, 'public', {recursive:true}); fs.cpSync(src, 'dist', {recursive:true}); fs.cpSync(src, '../public', {recursive:true}); }\"",
     "vercel-build": "vite build && node -e \"const fs=require('fs'); const path=require('path'); const src=path.resolve('../server/public'); if(fs.existsSync(src)){ fs.cpSync(src, 'public', {recursive:true}); fs.cpSync(src, 'dist', {recursive:true}); fs.cpSync(src, '../public', {recursive:true}); }\"",
     "lint": "eslint .",
     "preview": "vite preview"
