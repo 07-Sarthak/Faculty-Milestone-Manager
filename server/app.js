@@ -146,8 +146,10 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
 }));
-app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(uploadDir));
+app.use('/faculty/appraisal/assets', express.static(path.join(__dirname, 'public', 'appraisal', 'assets'), { maxAge: '1d' }));
+app.use('/faculty/appraisal', express.static(path.join(__dirname, 'public', 'appraisal'), { maxAge: '1h' }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d' }));
+app.use('/uploads', express.static(uploadDir, { maxAge: '1d' }));
 
 app.use(session({
   secret: process.env.SESSION_SECRET || 'faculty-secret-key-123',
@@ -160,18 +162,49 @@ app.use(session({
   }
 }));
 
+// In-memory cache for Academic Years to eliminate DB lookup latency on every request
+let academicYearsCache = null;
+let academicYearsCacheTime = 0;
+const CACHE_TTL = 60 * 1000; // 60s TTL
+
+async function getCachedAcademicYears() {
+  const now = Date.now();
+  if (academicYearsCache && (now - academicYearsCacheTime < CACHE_TTL)) {
+    return academicYearsCache;
+  }
+  try {
+    academicYearsCache = await prisma.academicYear.findMany({ orderBy: { label: 'desc' } });
+    academicYearsCacheTime = now;
+  } catch (err) {
+    console.error("Error resolving academic years:", err);
+    if (!academicYearsCache) academicYearsCache = [];
+  }
+  return academicYearsCache;
+}
+
+function invalidateAcademicYearsCache() {
+  academicYearsCache = null;
+  academicYearsCacheTime = 0;
+}
+
 // Pass user session and active year to all templates
 app.use(async (req, res, next) => {
-  res.locals.user = req.session.user || null;
+  // Bypass DB lookup completely for static assets
+  if (req.path.startsWith('/uploads') || 
+      req.path.startsWith('/faculty/appraisal/assets') || 
+      req.path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|woff2?|ttf|eot)$/i)) {
+    return next();
+  }
+
+  res.locals.user = (req.session && req.session.user) ? req.session.user : null;
   
-  // Resolve academic year context safely
+  // Resolve academic year context safely with cache
   let selectedYear = null;
   let allYears = [];
   try {
-    allYears = await prisma.academicYear.findMany({ orderBy: { label: 'desc' } });
+    allYears = await getCachedAcademicYears();
     
-    if (req.session.user) {
-      // If yearId specified in session or query, use it
+    if (req.session && req.session.user) {
       if (req.query.yearId) {
         req.session.selectedYearId = parseInt(req.query.yearId);
       }
@@ -181,7 +214,6 @@ app.use(async (req, res, next) => {
       }
     }
 
-    // Fallback to active year or first available
     if (!selectedYear) {
       selectedYear = allYears.find(y => y.isActive) || allYears[0] || null;
     }
@@ -3284,10 +3316,6 @@ app.get('/api/ai/conferences', requireRole('FACULTY'), async (req, res) => {
     res.status(500).json({ success: false, error: 'Failed to fetch AI conference recommendations.' });
   }
 });
-
-// Serve the built React client SPA static files
-app.use('/faculty/appraisal/assets', express.static(path.join(__dirname, 'public', 'appraisal', 'assets')));
-app.use('/faculty/appraisal', express.static(path.join(__dirname, 'public', 'appraisal')));
 
 // Serves index.html for any SPA routes (/faculty/appraisal/*, /faculty/dashboard, /dashboard)
 app.get(['/dashboard', '/faculty/dashboard', /^\/faculty\/appraisal(\/.*)?$/], (req, res, next) => {
