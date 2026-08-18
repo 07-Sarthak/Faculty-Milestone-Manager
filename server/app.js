@@ -21,56 +21,58 @@ const PORT = process.env.PORT || 3000;
 // Initialize Google OAuth2 Client
 const googleClient = process.env.GOOGLE_CLIENT_ID ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID) : null;
 
-// Initialize Nodemailer transporter safely
-let activeTransporter = null;
-let emailTransportType = 'none'; // 'smtp' or 'none'
-let lastSmtpError = null;
+// ─────────────────────────────────────────────────────────────────────────────
+// EMAIL SERVICE — Brevo HTTP API (works on Render/Vercel — bypasses SMTP block)
+// Render blocks all outbound SMTP (ports 25, 465, 587). Brevo uses HTTPS (443).
+// Free plan: 300 emails/day. Setup: https://app.brevo.com → API Keys
+// ─────────────────────────────────────────────────────────────────────────────
+let lastEmailError = null;
 
-async function getTransporter() {
-  // Reload dotenv to pick up any .env changes without full server restart
+async function sendEmail(toAddress, subject, textBody) {
   require('dotenv').config({ override: true });
 
-  const cleanUser = (process.env.SMTP_USER || '').trim();
-  const cleanPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
+  const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = (process.env.SMTP_USER || 'facultymilestonemanager@gmail.com').trim();
 
-  if (!cleanUser || !cleanPass) {
-    console.error('[Email Service] ❌ SMTP_USER or SMTP_PASS is missing in .env. Emails will NOT be sent.');
-    lastSmtpError = 'SMTP credentials missing';
-    return null;
+  if (!apiKey) {
+    const err = 'BREVO_API_KEY not set in environment variables. Add it in Render → Environment.';
+    console.error('[Email] ❌', err);
+    lastEmailError = err;
+    return { success: false, error: err };
   }
 
-  // Use port 587 + STARTTLS (works on all cloud hosts incl. Render, Vercel, Railway)
-  // Port 465 (SSL) is often blocked by cloud providers
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
-    secure: false, // STARTTLS — upgrades after connection
-    auth: {
-      user: cleanUser,
-      pass: cleanPass
-    },
-    tls: {
-      rejectUnauthorized: false,
-      ciphers: 'SSLv3'
-    },
-    connectionTimeout: 30000,
-    greetingTimeout: 30000,
-    socketTimeout: 30000
-  });
-
-  // Verify the connection before returning
   try {
-    await transporter.verify();
-    activeTransporter = transporter;
-    emailTransportType = 'smtp';
-    lastSmtpError = null;
-    console.log(`[Email Service] ✅ Gmail SMTP (port 587) verified & ready for ${cleanUser}`);
-    return transporter;
-  } catch (verifyErr) {
-    lastSmtpError = verifyErr.message;
-    console.error(`[Email Service] ❌ Gmail SMTP verification FAILED for ${cleanUser}:`, verifyErr.message);
-    console.error('[Email Service] 💡 FIX: Regenerate Gmail App Password at https://myaccount.google.com/apppasswords and update SMTP_PASS in server/.env');
-    return null;
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'api-key': apiKey,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        sender: { name: 'Faculty Milestone Manager', email: senderEmail },
+        to: [{ email: toAddress }],
+        subject: subject,
+        textContent: textBody
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const errMsg = data.message || JSON.stringify(data);
+      console.error(`[Email] ❌ Brevo error sending to ${toAddress}:`, errMsg);
+      lastEmailError = errMsg;
+      return { success: false, error: errMsg };
+    }
+
+    console.log(`[Email] ✅ Sent to ${toAddress} via Brevo API. MessageId: ${data.messageId}`);
+    lastEmailError = null;
+    return { success: true, messageId: data.messageId };
+  } catch (err) {
+    console.error(`[Email] ❌ Network error sending to ${toAddress}:`, err.message);
+    lastEmailError = err.message;
+    return { success: false, error: err.message };
   }
 }
 
@@ -2229,27 +2231,8 @@ K. J. Somaiya Institute of Technology`;
       const logPath = path.join(__dirname, 'uploads', 'email_logs.txt');
       fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] To: ${f.email}\nSubject: Faculty Milestone Manager Reminder\nBody:\n${emailBody}\n=====================\n`);
 
-      // Send mail via configured Gmail SSL SMTP with 3s timeout
-      const mailTransporter = await getTransporter();
-      if (mailTransporter) {
-        try {
-          const sendPromise = mailTransporter.sendMail({
-            from: `"Faculty Milestone Manager" <${process.env.SMTP_USER || 'hanamgharsarthak@gmail.com'}>`,
-            to: f.email,
-            subject: 'Faculty Milestone Manager Reminder',
-            text: emailBody
-          });
-
-          const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('SMTP timeout (30s)')), 30000)
-          );
-
-          const info = await Promise.race([sendPromise, timeoutPromise]);
-          console.log(`[Email Sent over Live SMTP to ${f.email}]:`, info.response || 'Success');
-        } catch (mErr) {
-          console.warn(`[SMTP Dispatch Notice for ${f.email}]:`, mErr.message);
-        }
-      }
+      // Send via Brevo HTTP API (works on Render cloud — SMTP is blocked there)
+      await sendEmail(f.email, 'Faculty Milestone Manager — Appraisal Reminder', emailBody);
       sentCount++;
     }
     return sentCount;
@@ -2270,33 +2253,25 @@ cron.schedule('0 9 1 * *', async () => {
   }
 });
 
-// SMTP Live Test endpoint — hit this from browser to diagnose email on the live server
+// Email Test endpoint — diagnose live email delivery from Render
 app.get('/admin/api/test-smtp', requireRole('ADMIN'), async (req, res) => {
-  try {
-    const mailTransporter = await getTransporter();
-    if (!mailTransporter) {
-      return res.json({ success: false, error: lastSmtpError || 'SMTP transporter failed to initialise. Check SMTP_USER and SMTP_PASS env vars on Render.' });
-    }
-    const testTo = process.env.SMTP_USER;
-    const info = await mailTransporter.sendMail({
-      from: `"FMM Test" <${process.env.SMTP_USER}>`,
-      to: testTo,
-      subject: '✅ Faculty Milestone Manager — SMTP Test',
-      text: `SMTP is working on the live server!\n\nSMTP User: ${process.env.SMTP_USER}\nTimestamp: ${new Date().toISOString()}`
-    });
-    return res.json({ success: true, message: `Test email sent to ${testTo}`, response: info.response });
-  } catch (err) {
-    return res.json({ success: false, error: err.message });
+  const testTo = (process.env.SMTP_USER || '').trim();
+  if (!testTo) {
+    return res.json({ success: false, error: 'SMTP_USER not set in Render environment variables.' });
   }
+  const result = await sendEmail(
+    testTo,
+    '✅ Faculty Milestone Manager — Email Test',
+    `Email delivery is working on the live server!\n\nSender: ${testTo}\nService: Brevo API\nTimestamp: ${new Date().toISOString()}`
+  );
+  return res.json(result);
 });
 
 // --- Manual Reminder Triggers ---
 app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
   try {
-    // Verify SMTP works before claiming success
-    const mailTransporter = await getTransporter();
-    if (!mailTransporter) {
-      return res.json({ success: false, message: `Email delivery failed: ${lastSmtpError || 'SMTP not configured'}. Update SMTP_PASS in Render environment variables.`, smtpActive: false });
+    if (!process.env.BREVO_API_KEY) {
+      return res.json({ success: false, message: 'BREVO_API_KEY not set in Render environment variables. See setup instructions.', smtpActive: false });
     }
     const count = await sendMonthlyReminders();
     return res.json({
@@ -2313,9 +2288,8 @@ app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) 
 
 app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), async (req, res) => {
   try {
-    const mailTransporter = await getTransporter();
-    if (!mailTransporter) {
-      return res.json({ success: false, message: `Email delivery failed: ${lastSmtpError || 'SMTP not configured'}. Update SMTP_PASS in Render environment variables.`, smtpActive: false });
+    if (!process.env.BREVO_API_KEY) {
+      return res.json({ success: false, message: 'BREVO_API_KEY not set in Render environment variables.', smtpActive: false });
     }
     const count = await sendMonthlyReminders(req.params.facultyId);
     return res.json({
