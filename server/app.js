@@ -417,64 +417,136 @@ app.post('/api/ai/extract-certificate', upload.single('certificate'), async (req
       } catch (_) {}
     }
 
-    // --- Strategy: Try Gemini Vision API with strict 10s timeout ---
+    // --- Strategy: Try Gemini Vision API ---
     if (process.env.GEMINI_API_KEY) {
       try {
         const { GoogleGenerativeAI } = require('@google/generative-ai');
         const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+        // Use confirmed working models for this API key
+        const modelsToTry = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 
         const fileBuffer = fs.readFileSync(fullPath);
         const base64Data = fileBuffer.toString('base64');
-        const imgMime = mimeType === 'application/pdf' ? 'application/pdf' : 'image/jpeg';
+        const ext = require('path').extname(req.file.originalname).toLowerCase();
+        let imgMime = 'image/jpeg';
+        if (ext === '.pdf') imgMime = 'application/pdf';
+        else if (ext === '.png') imgMime = 'image/png';
 
-        const prompt = `You are a certificate data extractor. Analyze this certificate image/document carefully and extract ALL visible text details. Return ONLY a raw JSON object (no markdown, no code blocks) with exactly these keys:
+        const prompt = `You are a high-precision certificate OCR engine. Analyze this certificate image and extract ALL visible text carefully.
+
+STRICT RULES:
+- DO NOT use the filename or guess. Read only from the image.
+- TITLE: the largest heading text (course name, programme, award). NOT "Certificate of Completion" — that is a label.
+- ORGANIZER: the institution/platform issuing the certificate. Look for logos (Udemy, Coursera, IEEE, NPTEL, AICTE etc.).
+- DATE: the exact date printed on the certificate. If no date is visible, return null. DO NOT use today's date.
+- DURATION: exact duration printed (e.g. "16.5 total hours", "5 Days", "1 Week"). If not visible, return null.
+- LEVEL: "International" for Udemy/Coursera/edX/IEEE. "National" for NPTEL/AICTE/Indian bodies. "State" or "University" if applicable.
+- suggestedScore: number 5-20 based on duration and level.
+
+Return ONLY a raw JSON object (no markdown, no code fences):
 {
-  "title": "exact course/program/workshop title from certificate",
-  "organizedBy": "exact organizing institution/body name from certificate",
+  "title": "exact full course/programme title from the certificate",
+  "organizedBy": "exact name of issuing platform or institution",
   "recipientName": "${userRealName}",
-  "date": "date in YYYY-MM-DD format from certificate, or today if not found",
-  "duration": "duration mentioned in certificate e.g. 4 Weeks, 1 Day, 5 Days",
-  "level": "International or National or State based on certificate text",
-  "suggestedScore": a number between 5 and 10 based on prestige
-}
-Read the actual text from the image carefully. Do NOT make up data.`;
+  "date": "exact date from certificate or null",
+  "duration": "exact duration from certificate or null",
+  "level": "International or National or State or University",
+  "suggestedScore": 8
+}`;
 
-        const geminiPromise = model.generateContent([
-          prompt,
-          { inlineData: { data: base64Data, mimeType: imgMime } }
-        ]);
-
-        // 10 second hard timeout for Render's cloud environment
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Gemini API timeout')), 10000)
-        );
-
-        const result = await Promise.race([geminiPromise, timeoutPromise]);
-        const responseText = result.response.text();
-
-        // Extract JSON from response
-        const jsonMatch = responseText.match(/\{[\s\S]*?\}/);
-        if (jsonMatch) {
-          const aiData = JSON.parse(jsonMatch[0]);
-          console.log('[Gemini AI] Certificate extracted successfully:', aiData);
-          return res.json({
-            success: true,
-            message: 'Certificate details extracted via Gemini AI Vision.',
-            data: {
-              title: (aiData.title || originalName).trim(),
-              organizedBy: (aiData.organizedBy || 'Organizing Body / Institute').trim(),
-              recipientName: (aiData.recipientName || userRealName).trim(),
-              date: aiData.date || new Date().toISOString().split('T')[0],
-              duration: (aiData.duration || '1 Week').trim(),
-              level: (aiData.level || 'National').trim(),
-              suggestedScore: Number(aiData.suggestedScore) || 8,
-              confidence: '98%',
-              parsedByAI: true,
-              filename: req.file.originalname,
-              filepath: filepath
+        let result = null;
+        for (const modelName of modelsToTry) {
+          try {
+            const model = genAI.getGenerativeModel({ model: modelName });
+            const geminiPromise = model.generateContent([
+              prompt,
+              { inlineData: { data: base64Data, mimeType: imgMime } }
+            ]);
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error('Gemini timeout')), 25000)
+            );
+            result = await Promise.race([geminiPromise, timeoutPromise]);
+            if (result && result.response) {
+              console.log(`[Gemini] Extraction succeeded with model: ${modelName}`);
+              break;
             }
-          });
+          } catch (modelErr) {
+            console.warn(`[Gemini] Model ${modelName} failed:`, modelErr.message);
+          }
+        }
+
+        if (result && result.response) {
+          const responseText = result.response.text().trim();
+          console.log('[Gemini Raw]:', responseText.substring(0, 300));
+
+          const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const aiData = JSON.parse(jsonMatch[0]);
+
+            // Post-processing: fix known platforms
+            const orgLower = (aiData.organizedBy || '').toLowerCase();
+            const titleLower = (aiData.title || '').toLowerCase();
+            const combined = orgLower + ' ' + titleLower;
+
+            const PLATFORMS = [
+              { keys: ['udemy'], name: 'Udemy', level: 'International' },
+              { keys: ['coursera'], name: 'Coursera', level: 'International' },
+              { keys: ['edx'], name: 'edX', level: 'International' },
+              { keys: ['nptel', 'swayam'], name: 'NPTEL / Swayam', level: 'National' },
+              { keys: ['linkedin learning'], name: 'LinkedIn Learning', level: 'International' },
+              { keys: ['google'], name: 'Google', level: 'International' },
+              { keys: ['microsoft'], name: 'Microsoft', level: 'International' },
+              { keys: ['aws', 'amazon'], name: 'AWS / Amazon', level: 'International' },
+              { keys: ['cisco'], name: 'Cisco', level: 'International' },
+              { keys: ['ieee'], name: 'IEEE', level: 'International' },
+            ];
+            for (const p of PLATFORMS) {
+              if (p.keys.some(k => combined.includes(k))) {
+                if (!aiData.organizedBy || aiData.organizedBy.toLowerCase().includes('organizing') || aiData.organizedBy.toLowerCase().includes('issuing')) {
+                  aiData.organizedBy = p.name;
+                }
+                if (!aiData.level || aiData.level === 'National') aiData.level = p.level;
+                break;
+              }
+            }
+
+            // Reject today's date hallucination
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (aiData.date === todayStr || (aiData.date || '').toLowerCase().includes('not found')) {
+              aiData.date = null;
+            }
+
+            // Hours-based score
+            const durStr = (aiData.duration || '').toLowerCase();
+            const hoursMatch = durStr.match(/(\d+(?:\.\d+)?)\s*(?:total\s*)?hours?/);
+            if (hoursMatch) {
+              const hrs = parseFloat(hoursMatch[1]);
+              if (hrs >= 80) aiData.suggestedScore = 20;
+              else if (hrs >= 40) aiData.suggestedScore = 15;
+              else if (hrs >= 20) aiData.suggestedScore = 10;
+              else if (hrs >= 10) aiData.suggestedScore = 8;
+              else aiData.suggestedScore = 5;
+            }
+
+            return res.json({
+              success: true,
+              message: 'Certificate details extracted via Gemini AI Vision.',
+              data: {
+                title: (aiData.title || originalName).trim(),
+                organizedBy: (aiData.organizedBy || 'Organizing Body / Institute').trim(),
+                recipientName: (aiData.recipientName || userRealName).trim(),
+                date: aiData.date || null,
+                duration: aiData.duration || null,
+                level: (aiData.level || 'National').trim(),
+                suggestedScore: Number(aiData.suggestedScore) || 8,
+                confidence: '95%',
+                parsedByAI: true,
+                filename: req.file.originalname,
+                filepath: filepath
+              }
+            });
+          }
         }
       } catch (geminiErr) {
         console.error('[Gemini AI Vision Error]:', geminiErr.message);
