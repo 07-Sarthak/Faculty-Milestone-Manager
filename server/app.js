@@ -3185,6 +3185,20 @@ Return ONLY a valid JSON object with absolutely NO markdown, NO code fences, NO 
         }
       }
 
+      if (result && result.response) {
+        const rawText = result.response.text().trim();
+        console.log('[Gemini Raw Response]:', rawText.substring(0, 300));
+
+        let parsed = {};
+        try {
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          const jsonStr = jsonMatch ? jsonMatch[0] : rawText;
+          parsed = JSON.parse(jsonStr);
+        } catch (parseErr) {
+          console.error('[Gemini] Failed to parse JSON:', rawText.substring(0, 200), parseErr.message);
+          parsed = {};
+        }
+
         // ── Post-processing: fix known platforms / clean up Gemini output ──
         const orgRaw = (parsed.organizedBy || '').toLowerCase();
         const titleRaw = (parsed.title || '').toLowerCase();
@@ -3194,7 +3208,7 @@ Return ONLY a valid JSON object with absolutely NO markdown, NO code fences, NO 
         const INTL_PLATFORMS = [
           { keys: ['udemy'], name: 'Udemy', level: 'International', type: 'Course' },
           { keys: ['coursera'], name: 'Coursera', level: 'International', type: 'Course' },
-          { keys: ['edx', 'edX'], name: 'edX', level: 'International', type: 'Course' },
+          { keys: ['edx'], name: 'edX', level: 'International', type: 'Course' },
           { keys: ['linkedin learning', 'linkedin'], name: 'LinkedIn Learning', level: 'International', type: 'Course' },
           { keys: ['nptel', 'swayam'], name: 'NPTEL / Swayam', level: 'National', type: 'Course' },
           { keys: ['google'], name: 'Google', level: 'International', type: 'Course' },
