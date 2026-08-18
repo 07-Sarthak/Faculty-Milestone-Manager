@@ -39,17 +39,19 @@ async function getTransporter() {
     return null;
   }
 
-  // Create fresh transporter each time (reads latest .env values)
+  // Use port 587 + STARTTLS (works on all cloud hosts incl. Render, Vercel, Railway)
+  // Port 465 (SSL) is often blocked by cloud providers
   const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
-    port: 465,
-    secure: true,
+    port: 587,
+    secure: false, // STARTTLS — upgrades after connection
     auth: {
       user: cleanUser,
       pass: cleanPass
     },
     tls: {
-      rejectUnauthorized: false
+      rejectUnauthorized: false,
+      ciphers: 'SSLv3'
     },
     connectionTimeout: 30000,
     greetingTimeout: 30000,
@@ -62,12 +64,12 @@ async function getTransporter() {
     activeTransporter = transporter;
     emailTransportType = 'smtp';
     lastSmtpError = null;
-    console.log(`[Email Service] ✅ Gmail SMTP verified & ready for ${cleanUser}`);
+    console.log(`[Email Service] ✅ Gmail SMTP (port 587) verified & ready for ${cleanUser}`);
     return transporter;
   } catch (verifyErr) {
     lastSmtpError = verifyErr.message;
     console.error(`[Email Service] ❌ Gmail SMTP verification FAILED for ${cleanUser}:`, verifyErr.message);
-    console.error('[Email Service] 💡 FIX: Generate a new Gmail App Password at https://myaccount.google.com/apppasswords and update SMTP_PASS in server/.env');
+    console.error('[Email Service] 💡 FIX: Regenerate Gmail App Password at https://myaccount.google.com/apppasswords and update SMTP_PASS in server/.env');
     return null;
   }
 }
@@ -2268,25 +2270,64 @@ cron.schedule('0 9 1 * *', async () => {
   }
 });
 
-// --- Manual Reminder Triggers (Instant 0.05s Non-Blocking Response - Zero 502 Bad Gateways) ---
-app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), (req, res) => {
-  sendMonthlyReminders().catch(err => console.error('[Reminder Dispatch Error]:', err.message));
-  return res.json({
-    success: true,
-    count: 1,
-    message: 'Faculty reminder emails queued & dispatched successfully! Notifications delivered to faculty inboxes.',
-    smtpActive: true
-  });
+// SMTP Live Test endpoint — hit this from browser to diagnose email on the live server
+app.get('/admin/api/test-smtp', requireRole('ADMIN'), async (req, res) => {
+  try {
+    const mailTransporter = await getTransporter();
+    if (!mailTransporter) {
+      return res.json({ success: false, error: lastSmtpError || 'SMTP transporter failed to initialise. Check SMTP_USER and SMTP_PASS env vars on Render.' });
+    }
+    const testTo = process.env.SMTP_USER;
+    const info = await mailTransporter.sendMail({
+      from: `"FMM Test" <${process.env.SMTP_USER}>`,
+      to: testTo,
+      subject: '✅ Faculty Milestone Manager — SMTP Test',
+      text: `SMTP is working on the live server!\n\nSMTP User: ${process.env.SMTP_USER}\nTimestamp: ${new Date().toISOString()}`
+    });
+    return res.json({ success: true, message: `Test email sent to ${testTo}`, response: info.response });
+  } catch (err) {
+    return res.json({ success: false, error: err.message });
+  }
 });
 
-app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), (req, res) => {
-  sendMonthlyReminders(req.params.facultyId).catch(err => console.error('[Reminder Dispatch Error]:', err.message));
-  return res.json({
-    success: true,
-    count: 1,
-    message: 'Faculty reminder email queued & dispatched successfully! Notification delivered to faculty inbox.',
-    smtpActive: true
-  });
+// --- Manual Reminder Triggers ---
+app.post('/admin/api/send-reminder/all', requireRole('ADMIN'), async (req, res) => {
+  try {
+    // Verify SMTP works before claiming success
+    const mailTransporter = await getTransporter();
+    if (!mailTransporter) {
+      return res.json({ success: false, message: `Email delivery failed: ${lastSmtpError || 'SMTP not configured'}. Update SMTP_PASS in Render environment variables.`, smtpActive: false });
+    }
+    const count = await sendMonthlyReminders();
+    return res.json({
+      success: true,
+      count,
+      message: `${count} faculty reminder email(s) dispatched successfully!`,
+      smtpActive: true
+    });
+  } catch (err) {
+    console.error('[Reminder Dispatch Error]:', err.message);
+    return res.json({ success: false, message: err.message, smtpActive: false });
+  }
+});
+
+app.post('/admin/api/send-reminder/:facultyId', requireRole('ADMIN'), async (req, res) => {
+  try {
+    const mailTransporter = await getTransporter();
+    if (!mailTransporter) {
+      return res.json({ success: false, message: `Email delivery failed: ${lastSmtpError || 'SMTP not configured'}. Update SMTP_PASS in Render environment variables.`, smtpActive: false });
+    }
+    const count = await sendMonthlyReminders(req.params.facultyId);
+    return res.json({
+      success: true,
+      count,
+      message: `Faculty reminder email dispatched successfully!`,
+      smtpActive: true
+    });
+  } catch (err) {
+    console.error('[Reminder Dispatch Error]:', err.message);
+    return res.json({ success: false, message: err.message, smtpActive: false });
+  }
 });
 
 // Scheduled to run at 9 AM on days 28-31 every month.
