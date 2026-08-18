@@ -3116,27 +3116,28 @@ app.post('/api/ai/extract-certificate', requireRole('FACULTY'), upload.single('c
       const modelsToTry = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 
       const strictPrompt = `You are a high-precision AI document OCR and certificate extraction engine.
-Analyze the provided certificate image/document CAREFULLY and extract all key metadata accurately.
+Analyze the provided certificate image CAREFULLY. Read ALL visible text in the image literally.
 
-STRICT INSTRUCTIONS:
-- Pay close attention to stylized text, calligraphic/script fonts (e.g. Recipient Names), headers, dates, and issuer signatures.
-- Extract recipient name if present (e.g. "Peter Parker").
-- Extract dates (e.g. "12th September 2021").
-- Extract title of certificate, course, event, or award.
-- Extract organizer / issuing body / institution or signatures (e.g. "Dr. Stephen Strange").
-- Extract duration (e.g. "1 Week", "40 Hours", "5 Days") if present.
-- Determine level: "International", "National", "State", or "University".
-- Determine certificate type: "FDP", "Conference", "Workshop", "Publication", "Award", "Course", or "Other".
+STRICT RULES:
+- DO NOT invent or guess information. Only extract what is EXPLICITLY visible in the image.
+- DO NOT use the filename or any external context. Read only from the image.
+- The TITLE is the largest or most prominent heading text (e.g. course name, programme name, award name). It is NOT "Certificate of Completion" — that is a label, not the title.
+- The ORGANIZER is the institution, company, or platform issuing the certificate. Look for logos, letterheads, brand names (e.g. "Udemy", "Coursera", "NPTEL", "IEEE", "AICTE"). It may appear as a logo at top or bottom.
+- The RECIPIENT NAME is the person the certificate is issued to (usually large bold name in center).
+- The DATE is the exact date printed on the certificate (e.g. "March 9, 2026"). Do NOT use today's date.
+- The DURATION is the exact duration printed (e.g. "16.5 total hours", "5 Days", "1 Week", "40 Hours").
+- The LEVEL: if issuer is Udemy/Coursera/edX/LinkedIn Learning/NPTEL/Swayam = "International". If national body (AICTE, UGC, Indian university) = "National". If state body = "State". If own university = "University".
+- The CERTIFICATE TYPE: "Course" for online course completions (Udemy, Coursera). "FDP" for Faculty Development Programmes. "Conference" for academic conferences. "Workshop" for workshops/seminars. "Award" for honours. "Publication" for research papers. "Other" if none match.
 
-Return ONLY a valid JSON object with NO MARKDOWN, NO EXPLANATION, matching this structure:
+Return ONLY a valid JSON object with absolutely NO markdown, NO code fences, NO explanation:
 {
-  "title": "programme, course, event, or certificate title",
-  "organizedBy": "organization, university, or issuing institution/person",
-  "recipientName": "name of person certificate is issued to",
-  "date": "date printed on certificate",
-  "duration": "duration if mentioned",
+  "title": "exact full title from the certificate — not the label 'Certificate of Completion'",
+  "organizedBy": "exact name of issuing platform, institution, or organization",
+  "recipientName": "full name of the person this certificate is issued to",
+  "date": "exact date as printed on the certificate",
+  "duration": "exact duration as printed (e.g. 16.5 total hours, 5 Days, 1 Week)",
   "level": "International or National or State or University",
-  "certificateType": "FDP or Conference or Workshop or Award or Course or Other"
+  "certificateType": "Course or FDP or Conference or Workshop or Award or Publication or Other"
 }`;
 
       let result = null;
@@ -3184,34 +3185,76 @@ Return ONLY a valid JSON object with NO MARKDOWN, NO EXPLANATION, matching this 
         }
       }
 
-      if (result && result.response) {
-        const rawText = result.response.text().trim();
-        let parsed = {};
-        try {
-          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-          const jsonStr = jsonMatch ? jsonMatch[0] : rawText;
-          parsed = JSON.parse(jsonStr);
-        } catch (parseErr) {
-          console.error('Failed to parse Gemini response as JSON:', rawText, parseErr);
-          parsed = { title: rawText.substring(0, 100) };
+        // ── Post-processing: fix known platforms / clean up Gemini output ──
+        const orgRaw = (parsed.organizedBy || '').toLowerCase();
+        const titleRaw = (parsed.title || '').toLowerCase();
+        const allText = orgRaw + ' ' + titleRaw;
+
+        // Auto-detect known online learning platforms → set correct organizer & level
+        const INTL_PLATFORMS = [
+          { keys: ['udemy'], name: 'Udemy', level: 'International', type: 'Course' },
+          { keys: ['coursera'], name: 'Coursera', level: 'International', type: 'Course' },
+          { keys: ['edx', 'edX'], name: 'edX', level: 'International', type: 'Course' },
+          { keys: ['linkedin learning', 'linkedin'], name: 'LinkedIn Learning', level: 'International', type: 'Course' },
+          { keys: ['nptel', 'swayam'], name: 'NPTEL / Swayam', level: 'National', type: 'Course' },
+          { keys: ['google'], name: 'Google', level: 'International', type: 'Course' },
+          { keys: ['microsoft'], name: 'Microsoft', level: 'International', type: 'Course' },
+          { keys: ['aws', 'amazon web services'], name: 'AWS / Amazon', level: 'International', type: 'Course' },
+          { keys: ['cisco'], name: 'Cisco', level: 'International', type: 'Course' },
+          { keys: ['ieee'], name: 'IEEE', level: 'International', type: 'Conference' },
+        ];
+
+        for (const platform of INTL_PLATFORMS) {
+          if (platform.keys.some(k => allText.includes(k))) {
+            if (!parsed.organizedBy || parsed.organizedBy === 'Issuing Authority' || parsed.organizedBy === 'Organizing Body / Institute') {
+              parsed.organizedBy = platform.name;
+            }
+            if (!parsed.level || parsed.level === 'National') parsed.level = platform.level;
+            if (!parsed.certificateType || parsed.certificateType === 'Other') parsed.certificateType = platform.type;
+            break;
+          }
         }
 
+        // Clean up placeholder values Gemini sometimes returns
+        if (!parsed.title || parsed.title.toLowerCase().includes('programme, course') || parsed.title.toLowerCase() === 'certificate of completion') {
+          parsed.title = null; // will fallback below
+        }
+        if (!parsed.organizedBy || parsed.organizedBy.toLowerCase().includes('organization, university') || parsed.organizedBy.toLowerCase().includes('issuing') || parsed.organizedBy.toLowerCase().includes('organizing body')) {
+          parsed.organizedBy = null;
+        }
+        if (!parsed.date || parsed.date.toLowerCase().includes('date printed') || parsed.date === new Date().toISOString().split('T')[0]) {
+          parsed.date = null; // reject today's date — it's a hallucination
+        }
+
+        // ── Score calculation (handles hours, days, weeks) ──
         let suggestedScore = 10;
         const durStr = (parsed.duration || '').toLowerCase();
         const levelStr = (parsed.level || '').toLowerCase();
         const typeStr = (parsed.certificateType || '').toLowerCase();
 
-        if (durStr.includes('2 week') || durStr.includes('14 day') || durStr.includes('80 hour')) {
+        // Extract numeric hours if present (e.g. "16.5 total hours")
+        const hoursMatch = durStr.match(/(\d+(?:\.\d+)?)\s*(?:total\s*)?hours?/);
+        const totalHours = hoursMatch ? parseFloat(hoursMatch[1]) : null;
+
+        if (totalHours !== null) {
+          if (totalHours >= 80) suggestedScore = 20;
+          else if (totalHours >= 40) suggestedScore = 15;
+          else if (totalHours >= 20) suggestedScore = 10;
+          else if (totalHours >= 10) suggestedScore = 8;
+          else suggestedScore = 5;
+        } else if (durStr.includes('2 week') || durStr.includes('14 day')) {
           suggestedScore = 20;
-        } else if (durStr.includes('1 week') || durStr.includes('7 day') || durStr.includes('40 hour')) {
+        } else if (durStr.includes('1 week') || durStr.includes('7 day')) {
           suggestedScore = 10;
+        } else if (durStr.includes('5 day') || durStr.includes('3 day')) {
+          suggestedScore = 5;
         } else if (levelStr === 'international' && (typeStr === 'conference' || typeStr === 'fdp')) {
           suggestedScore = 15;
         } else if (levelStr === 'national') {
           suggestedScore = 10;
-        } else if (durStr.includes('3 day') || durStr.includes('5 day')) {
-          suggestedScore = 5;
         }
+
+        if (typeStr === 'award') suggestedScore = Math.max(suggestedScore, 15);
 
         const foundFields = [parsed.title, parsed.organizedBy, parsed.date, parsed.duration, parsed.recipientName].filter(Boolean).length;
         const confidence = Math.max(75, Math.min(98, Math.round((foundFields / 5) * 100)));
@@ -3219,13 +3262,13 @@ Return ONLY a valid JSON object with NO MARKDOWN, NO EXPLANATION, matching this 
         return res.json({
           success: true,
           data: {
-            title: parsed.title || parsed.certificateType || 'Certificate of Completion',
+            title: parsed.title || 'Certificate of Completion',
             organizedBy: parsed.organizedBy || 'Issuing Authority',
             recipientName: parsed.recipientName || null,
             date: parsed.date || null,
-            duration: parsed.duration || 'Standard Duration',
+            duration: parsed.duration || null,
             level: parsed.level || 'National',
-            certificateType: parsed.certificateType || 'Other',
+            certificateType: parsed.certificateType || 'Course',
             suggestedScore,
             filepath,
             filename: req.file.originalname,
