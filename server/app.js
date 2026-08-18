@@ -21,20 +21,26 @@ const PORT = process.env.PORT || 3000;
 // Initialize Google OAuth2 Client
 const googleClient = process.env.GOOGLE_CLIENT_ID ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID) : null;
 
-// Initialize Nodemailer transporter safely (with live Ethereal test SMTP fallback if SMTP_PASS is omitted or invalid)
+// Initialize Nodemailer transporter safely
 let activeTransporter = null;
-let emailTransportType = 'none'; // 'smtp', 'ethereal', or 'none'
+let emailTransportType = 'none'; // 'smtp' or 'none'
 let lastSmtpError = null;
 
 async function getTransporter() {
-  // Reload dotenv to pick up any changes in server/.env without needing full server restart
+  // Reload dotenv to pick up any .env changes without full server restart
   require('dotenv').config({ override: true });
 
-  // Always use live Gmail SSL SMTP transporter — cache it for reuse
-  const cleanUser = (process.env.SMTP_USER || 'hanamgharsarthak@gmail.com').trim();
-  const cleanPass = (process.env.SMTP_PASS || 'lalqldmfjbmtmfaw').replace(/\s+/g, '');
+  const cleanUser = (process.env.SMTP_USER || '').trim();
+  const cleanPass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
-  activeTransporter = nodemailer.createTransport({
+  if (!cleanUser || !cleanPass) {
+    console.error('[Email Service] ❌ SMTP_USER or SMTP_PASS is missing in .env. Emails will NOT be sent.');
+    lastSmtpError = 'SMTP credentials missing';
+    return null;
+  }
+
+  // Create fresh transporter each time (reads latest .env values)
+  const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 465,
     secure: true,
@@ -44,11 +50,26 @@ async function getTransporter() {
     },
     tls: {
       rejectUnauthorized: false
-    }
+    },
+    connectionTimeout: 30000,
+    greetingTimeout: 30000,
+    socketTimeout: 30000
   });
-  emailTransportType = 'smtp';
-  console.log(`[Email Service] ✅ Gmail SMTP transporter initialized for ${cleanUser}`);
-  return activeTransporter;
+
+  // Verify the connection before returning
+  try {
+    await transporter.verify();
+    activeTransporter = transporter;
+    emailTransportType = 'smtp';
+    lastSmtpError = null;
+    console.log(`[Email Service] ✅ Gmail SMTP verified & ready for ${cleanUser}`);
+    return transporter;
+  } catch (verifyErr) {
+    lastSmtpError = verifyErr.message;
+    console.error(`[Email Service] ❌ Gmail SMTP verification FAILED for ${cleanUser}:`, verifyErr.message);
+    console.error('[Email Service] 💡 FIX: Generate a new Gmail App Password at https://myaccount.google.com/apppasswords and update SMTP_PASS in server/.env');
+    return null;
+  }
 }
 
 // Multer config for file uploads (certificates and supporting docs)
@@ -2218,7 +2239,7 @@ K. J. Somaiya Institute of Technology`;
           });
 
           const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('SMTP timeout (3s cloud limit)')), 3000)
+            setTimeout(() => reject(new Error('SMTP timeout (30s)')), 30000)
           );
 
           const info = await Promise.race([sendPromise, timeoutPromise]);
@@ -3076,8 +3097,8 @@ app.post('/api/ai/extract-certificate', requireRole('FACULTY'), upload.single('c
       const { GoogleGenerativeAI } = require('@google/generative-ai');
       const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
       
-      // Valid Gemini models supported by API key
-      const modelsToTry = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-pro-latest'];
+      // Valid Gemini models supported by this API key (confirmed via ListModels API)
+      const modelsToTry = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 
       const strictPrompt = `You are a high-precision AI document OCR and certificate extraction engine.
 Analyze the provided certificate image/document CAREFULLY and extract all key metadata accurately.
