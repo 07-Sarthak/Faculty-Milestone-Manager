@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Faculty Milestone Manager</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -251,7 +254,7 @@
                     <span class="user-badge-custom d-none d-md-inline-flex">
                         <i class="bi bi-person-circle text-danger-light"></i> <%= user.profile?.name || user.email %>
                     </span>
-                    <a class="btn-logout-custom" href="/logout">
+                    <a class="btn-logout-custom" href="#" onclick="doLogout(event)">
                         <i class="bi bi-box-arrow-right"></i> Logout
                     </a>
                 <% } else { %>

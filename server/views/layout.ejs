@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Faculty Academic Activity Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -32,7 +35,7 @@
                 <ul class="navbar-nav ms-auto">
                     <% if (user) { %>
                         <li class="nav-item"><span class="nav-link text-light"><%= user.email %> (<%= user.role %>)</span></li>
-                        <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" onclick="doLogout(event)">Logout</a></li>
                     <% } else { %>
                         <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
                     <% } %>
@@ -44,5 +47,15 @@
         <%- body %>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function doLogout(e) {
+        e.preventDefault();
+        localStorage.removeItem('fmm_token');
+        localStorage.removeItem('fmm_user');
+        sessionStorage.clear();
+        fetch('/api/logout', { method: 'POST', credentials: 'include' })
+          .finally(() => { window.location.replace('/login'); });
+      }
+    </script>
 </body>
 </html>
