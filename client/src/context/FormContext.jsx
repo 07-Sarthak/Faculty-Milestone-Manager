@@ -81,7 +81,14 @@ export function FormProvider({ children }) {
   };
 
   useEffect(() => {
-    fetchData();
+    // Only fetch on mount if user is already logged in (has token in localStorage)
+    // This handles page refreshes. For fresh logins, ProtectedRoute will trigger fetchData.
+    const token = localStorage.getItem('fmm_token');
+    if (token) {
+      fetchData();
+    } else {
+      setLoading(false);
+    }
   }, []);
 
   // Autosave helper for profile

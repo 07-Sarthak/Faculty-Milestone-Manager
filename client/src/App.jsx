@@ -8,7 +8,7 @@ import PartBForm from './pages/forms/PartBForm';
 import PartCForm from './pages/forms/PartCForm';
 import PartDForm from './pages/forms/PartDForm';
 import PartEForm from './pages/forms/PartEForm';
-import { FormProvider } from './context/FormContext';
+import { FormProvider, useForm } from './context/FormContext';
 import { ToastProvider } from './context/ToastContext';
 import { API_BASE } from './api/config';
 
@@ -29,6 +29,7 @@ const routerBasename = getBasename();
 function ProtectedRoute({ children }) {
   const [checking, setChecking] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { fetchData } = useForm();
 
   useEffect(() => {
     let isMounted = true;
@@ -69,6 +70,9 @@ function ProtectedRoute({ children }) {
             localStorage.setItem('fmm_user', JSON.stringify({ email: data.user.email, role: data.user.role }));
           }
           setIsAuthenticated(true);
+          // Trigger FormContext to re-fetch with the authenticated data
+          // This ensures the dashboard always has fresh data after login
+          fetchData();
         } else {
           // Server said not authenticated — clear stale credentials and redirect
           localStorage.removeItem('fmm_token');
@@ -79,8 +83,6 @@ function ProtectedRoute({ children }) {
       .catch(() => {
         clearTimeout(timeoutId);
         if (!isMounted) return;
-        // Pure network error (no response from server) — still redirect to login
-        // to avoid accessing protected pages without a valid session
         localStorage.removeItem('fmm_token');
         localStorage.removeItem('fmm_user');
         setIsAuthenticated(false);

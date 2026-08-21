@@ -9,8 +9,16 @@ export default function Login() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('login'); // 'login' | 'register'
 
-  // If already logged in with a valid token, redirect immediately
+  // If arriving after logout, purge all leftover credentials immediately
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('logout') === 'true' || params.has('logout')) {
+      localStorage.removeItem('fmm_token');
+      localStorage.removeItem('fmm_user');
+      sessionStorage.clear();
+      return;
+    }
+
     const token = localStorage.getItem('fmm_token');
     const savedUser = localStorage.getItem('fmm_user');
     if (token && savedUser) {
