@@ -65,7 +65,9 @@ export function FormProvider({ children }) {
   const fetchData = async (yearId = null) => {
     setLoading(true);
     try {
-      const url = yearId ? `/api/appraisal/summary?yearId=${yearId}` : '/api/appraisal/summary';
+      const url = yearId
+        ? `${API_BASE}/api/appraisal/summary?yearId=${yearId}`
+        : `${API_BASE}/api/appraisal/summary`;
       const res = await API.get(url);
       if (res.data) {
         setData(res.data);
@@ -86,7 +88,7 @@ export function FormProvider({ children }) {
   const saveProfile = useCallback(async (profileData) => {
     setSaveStatus('saving');
     try {
-      const res = await API.post('/faculty/part-a/autosave', profileData);
+      const res = await API.post(`${API_BASE}/faculty/part-a/autosave`, profileData);
       if (res.data && res.data.success) {
         setData(prev => ({ ...prev, profile: res.data.profile }));
         setSaveStatus('saved');
@@ -103,7 +105,7 @@ export function FormProvider({ children }) {
   const saveTeachingRecord = async (record) => {
     setSaveStatus('saving');
     try {
-      const res = await API.post('/api/appraisal/part-b', record);
+      const res = await API.post(`${API_BASE}/api/appraisal/part-b`, record);
       if (res.data && res.data.success) {
         await fetchData(data.academicYear?.id);
         setSaveStatus('saved');
@@ -120,7 +122,7 @@ export function FormProvider({ children }) {
   const deleteTeachingRecord = async (id) => {
     setSaveStatus('saving');
     try {
-      await API.post(`/api/appraisal/part-b/${id}/delete`);
+      await API.post(`${API_BASE}/api/appraisal/part-b/${id}/delete`);
       await fetchData(data.academicYear?.id);
       setSaveStatus('saved');
     } catch (err) {
@@ -133,7 +135,7 @@ export function FormProvider({ children }) {
   const saveCategoryII = async (activity, appraisalScores) => {
     setSaveStatus('saving');
     try {
-      const res = await API.post('/api/appraisal/part-c', { activity, appraisalScores });
+      const res = await API.post(`${API_BASE}/api/appraisal/part-c`, { activity, appraisalScores });
       if (res.data && res.data.success) {
         await fetchData(data.academicYear?.id);
         setSaveStatus('saved');
@@ -150,7 +152,7 @@ export function FormProvider({ children }) {
   const saveCategoryIIIItem = async (table, item) => {
     setSaveStatus('saving');
     try {
-      const res = await API.post(`/api/appraisal/part-d/${table}`, item);
+      const res = await API.post(`${API_BASE}/api/appraisal/part-d/${table}`, item);
       if (res.data && res.data.success) {
         await fetchData(data.academicYear?.id);
         setSaveStatus('saved');
@@ -166,7 +168,7 @@ export function FormProvider({ children }) {
   const deleteCategoryIIIItem = async (table, id) => {
     setSaveStatus('saving');
     try {
-      await API.post(`/api/appraisal/part-d/${table}/${id}/delete`);
+      await API.post(`${API_BASE}/api/appraisal/part-d/${table}/${id}/delete`);
       await fetchData(data.academicYear?.id);
       setSaveStatus('saved');
     } catch (err) {
@@ -179,7 +181,7 @@ export function FormProvider({ children }) {
   const saveAppraisalScores = async (scores) => {
     setSaveStatus('saving');
     try {
-      const res = await API.post('/api/appraisal/scores', scores);
+      const res = await API.post(`${API_BASE}/api/appraisal/scores`, scores);
       if (res.data && res.data.success) {
         setData(prev => ({ ...prev, score: res.data.score }));
         setSaveStatus('saved');
