@@ -1,3 +1,3 @@
-// In dev mode, use empty string so requests go through Vite's dev server proxy (/api -> localhost:3000)
-// In production, use empty string for same-origin requests, or VITE_API_URL if configured
-export const API_BASE = import.meta.env.VITE_API_URL || '';
+// Always point to the Render backend.
+// VITE_API_URL can override this in any environment (set in Vercel dashboard or local .env).
+export const API_BASE = import.meta.env.VITE_API_URL || 'https://faculty-milestone-manager.onrender.com';
