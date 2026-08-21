@@ -24,8 +24,12 @@ export default function Login() {
     if (token && savedUser) {
       try {
         const parsed = JSON.parse(savedUser);
-        if (parsed && parsed.role && parsed.role !== 'ADMIN') {
+        if (parsed && parsed.role === 'ADMIN') {
+          window.location.replace(`${API_BASE}/admin/dashboard`);
+          return;
+        } else if (parsed && parsed.role) {
           navigate('/dashboard', { replace: true });
+          return;
         }
       } catch (e) {}
     }
@@ -100,11 +104,12 @@ export default function Login() {
 
       if (data.user.role === 'ADMIN') {
         const tokenQuery = data.user.token ? `?token=${encodeURIComponent(data.user.token)}` : '';
-        const adminUrl = API_BASE ? `${API_BASE}/admin/dashboard${tokenQuery}` : `/admin/dashboard${tokenQuery}`;
-        window.location.href = adminUrl;
+        const adminUrl = `${API_BASE}/admin/dashboard${tokenQuery}`;
+        // Use replace so login page is removed from history stack
+        window.location.replace(adminUrl);
       } else {
-        // Use React Router navigation so ProtectedRoute is triggered correctly within the SPA
-        navigate('/dashboard');
+        // Use React Router replace navigation so login is replaced in SPA history
+        navigate('/dashboard', { replace: true });
       }
 
     } catch (err) {
