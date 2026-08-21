@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
@@ -11,7 +12,6 @@ const { OAuth2Client } = require('google-auth-library');
 
 const puppeteer = require('puppeteer');
 const cron = require('node-cron');
-const nodemailer = require('nodemailer');
 const cors = require('cors');
 
 const prisma = new PrismaClient();
@@ -140,14 +140,34 @@ app.use('/faculty/appraisal', express.static(path.join(__dirname, 'public', 'app
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d' }));
 app.use('/uploads', express.static(uploadDir, { maxAge: '1d' }));
 
+// Use PostgreSQL-backed session store in production to eliminate the MemoryStore warning
+// and persist sessions across server restarts/deployments.
+let sessionStore;
+try {
+  if (process.env.DATABASE_URL) {
+    sessionStore = new pgSession({
+      conString: process.env.DATABASE_URL,
+      tableName: 'session',       // auto-created on first run
+      createTableIfMissing: true, // connect-pg-simple v9+ feature
+      ttl: 86400                  // session TTL in seconds (24h)
+    });
+    console.log('[Session] Using PostgreSQL session store (connect-pg-simple)');
+  }
+} catch (e) {
+  console.warn('[Session] PostgreSQL session store failed to init, falling back to MemoryStore:', e.message);
+  sessionStore = undefined;
+}
+
 app.use(session({
+  store: sessionStore,   // undefined → MemoryStore (dev fallback)
   secret: process.env.SESSION_SECRET || 'faculty-secret-key-123',
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,  // don't save empty sessions — reduces DB writes
   cookie: {
     secure: isProduction,
     sameSite: isProduction ? 'none' : 'lax',
-    httpOnly: true
+    httpOnly: true,
+    maxAge: 24 * 60 * 60 * 1000  // 24h expiry
   }
 }));
 

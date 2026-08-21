@@ -9,6 +9,20 @@ export default function Login() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('login'); // 'login' | 'register'
 
+  // If already logged in with a valid token, redirect immediately
+  useEffect(() => {
+    const token = localStorage.getItem('fmm_token');
+    const savedUser = localStorage.getItem('fmm_user');
+    if (token && savedUser) {
+      try {
+        const parsed = JSON.parse(savedUser);
+        if (parsed && parsed.role && parsed.role !== 'ADMIN') {
+          navigate('/dashboard', { replace: true });
+        }
+      } catch (e) {}
+    }
+  }, [navigate]);
+
   // --- Login State ---
   const [role, setRole] = useState('FACULTY');
   const [email, setEmail] = useState('');
@@ -81,7 +95,8 @@ export default function Login() {
         const adminUrl = API_BASE ? `${API_BASE}/admin/dashboard${tokenQuery}` : `/admin/dashboard${tokenQuery}`;
         window.location.href = adminUrl;
       } else {
-        window.location.href = '/faculty/appraisal/dashboard';
+        // Use React Router navigation so ProtectedRoute is triggered correctly within the SPA
+        navigate('/dashboard');
       }
 
     } catch (err) {

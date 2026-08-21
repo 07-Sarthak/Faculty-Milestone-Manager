@@ -35,6 +35,7 @@ function ProtectedRoute({ children }) {
     const token = localStorage.getItem('fmm_token');
     const savedUser = localStorage.getItem('fmm_user');
 
+    // If no credentials at all, go straight to login
     if (!token && !savedUser) {
       if (isMounted) {
         setIsAuthenticated(false);
@@ -45,37 +46,54 @@ function ProtectedRoute({ children }) {
 
     const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-    fetch(`${API_BASE}/api/appraisal/summary`, { credentials: 'include', headers })
+    // Add a 10-second timeout so we never hang on "Authenticating session..."
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    fetch(`${API_BASE}/api/appraisal/summary`, {
+      credentials: 'include',
+      headers,
+      signal: controller.signal
+    })
       .then(res => {
-        if (res.ok) return res.json();
-        throw new Error('Not authenticated');
+        clearTimeout(timeoutId);
+        if (res.ok) return res.json().then(data => ({ ok: true, data }));
+        // 401 / 403 means server explicitly rejected — NOT authenticated
+        return { ok: false, status: res.status };
       })
-      .then(data => {
-        if (isMounted) {
+      .then(result => {
+        if (!isMounted) return;
+        if (result.ok && result.data) {
+          const { data } = result;
           if (data && data.user) {
             localStorage.setItem('fmm_user', JSON.stringify({ email: data.user.email, role: data.user.role }));
-            setIsAuthenticated(true);
-          } else if (token || savedUser) {
-            setIsAuthenticated(true);
-          } else {
-            setIsAuthenticated(false);
           }
+          setIsAuthenticated(true);
+        } else {
+          // Server said not authenticated — clear stale credentials and redirect
+          localStorage.removeItem('fmm_token');
+          localStorage.removeItem('fmm_user');
+          setIsAuthenticated(false);
         }
       })
       .catch(() => {
-        if (isMounted) {
-          if (token || savedUser) {
-            setIsAuthenticated(true);
-          } else {
-            setIsAuthenticated(false);
-          }
-        }
+        clearTimeout(timeoutId);
+        if (!isMounted) return;
+        // Pure network error (no response from server) — still redirect to login
+        // to avoid accessing protected pages without a valid session
+        localStorage.removeItem('fmm_token');
+        localStorage.removeItem('fmm_user');
+        setIsAuthenticated(false);
       })
       .finally(() => {
         if (isMounted) setChecking(false);
       });
 
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, []);
 
   if (checking) {

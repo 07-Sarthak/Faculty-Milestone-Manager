@@ -74,10 +74,15 @@ const Layout = () => {
                   {data.profile?.name || data.data?.profile?.name || 'Faculty'}
                 </span>
                 <button
-                  onClick={() => {
-                    localStorage.clear();
+                  onClick={async () => {
+                    localStorage.removeItem('fmm_token');
+                    localStorage.removeItem('fmm_user');
                     sessionStorage.clear();
-                    window.location.href = '/logout';
+                    // Notify server to destroy session (best-effort, don't block on it)
+                    try {
+                      await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
+                    } catch (_) {}
+                    window.location.replace('/login');
                   }}
                   className="flex items-center gap-1.5 bg-white hover:bg-red-50 text-[#800f1d] px-4 py-1.5 rounded-xl text-xs font-extrabold shadow-md hover:shadow-lg transition-all cursor-pointer border border-white"
                 >
