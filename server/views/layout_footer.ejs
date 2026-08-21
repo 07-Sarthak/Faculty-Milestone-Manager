@@ -69,11 +69,16 @@
         // Secure logout: clear all client-side tokens then destroy server session
         function doLogout(e) {
             if (e) e.preventDefault();
-            localStorage.removeItem('fmm_token');
-            localStorage.removeItem('fmm_user');
-            sessionStorage.clear();
+            try {
+                localStorage.removeItem('fmm_token');
+                localStorage.removeItem('fmm_user');
+                sessionStorage.clear();
+            } catch (_) {}
             fetch('/api/logout', { method: 'POST', credentials: 'include' })
-                .finally(() => { window.location.replace('/login'); });
+                .finally(() => {
+                    const clientUrl = '<%= clientUrl || "" %>';
+                    window.location.replace(clientUrl ? clientUrl + '/login' : '/login');
+                });
         }
     </script>
 </body>

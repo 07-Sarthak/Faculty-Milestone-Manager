@@ -226,11 +226,30 @@ app.use(async (req, res, next) => {
         const decoded = jwt.verify(token, process.env.JWT_SECRET || 'jwt-key-1234');
         req.session = req.session || {};
         req.session.user = { id: decoded.userId, email: decoded.email, role: decoded.role, token };
+
+        res.cookie('token', token, {
+          maxAge: 24 * 60 * 60 * 1000,
+          httpOnly: false,
+          sameSite: isProduction ? 'none' : 'lax',
+          secure: isProduction
+        });
+
+        // If authenticated via ?token= query parameter on a page load, strip the token from URL
+        // to prevent token persistence in browser history / back-button navigation
+        if (req.method === 'GET' && !req.path.startsWith('/api/') && req.query.token) {
+          const urlObj = new URL(req.originalUrl, `http://${req.headers.host || 'localhost'}`);
+          urlObj.searchParams.delete('token');
+          const cleanPath = urlObj.pathname + (urlObj.search && urlObj.search !== '?' ? urlObj.search : '');
+          return req.session.save(() => {
+            res.redirect(cleanPath);
+          });
+        }
       } catch (e) {}
     }
   }
 
   res.locals.user = (req.session && req.session.user) ? req.session.user : null;
+  res.locals.clientUrl = process.env.CLIENT_URL || '';
   
   // Resolve academic year context safely with cache
   let selectedYear = null;
@@ -258,6 +277,14 @@ app.use(async (req, res, next) => {
   res.locals.activeYear = selectedYear;
   res.locals.allYears = allYears;
   res.locals.currentPath = req.path || '';
+  next();
+});
+
+// Enforce strict no-cache on all Admin routes so back button never serves cached admin pages
+app.use('/admin', (req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private, max-age=0');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
   next();
 });
 
@@ -309,7 +336,8 @@ const requireRole = (role) => (req, res, next) => {
     if (req.path.startsWith('/api/') || req.headers.accept?.includes('application/json')) {
       return res.status(401).json({ success: false, error: 'Unauthorized. Please login.' });
     }
-    return res.redirect('/login');
+    const loginRedirect = process.env.CLIENT_URL ? `${process.env.CLIENT_URL}/login` : '/login';
+    return res.redirect(loginRedirect);
   }
 
   if (req.session.user.role !== role && req.session.user.role !== 'ADMIN') {
@@ -747,11 +775,12 @@ app.all(['/logout', '/api/logout'], (req, res) => {
   res.clearCookie('token');
   res.clearCookie('token', { path: '/', sameSite: isProduction ? 'none' : 'lax', secure: isProduction });
 
-  const isJson = req.path.startsWith('/api/') && (req.headers.accept?.includes('application/json') || req.headers['content-type']?.includes('application/json'));
+  const isJson = req.path.startsWith('/api/') || (req.headers.accept?.includes('application/json')) || (req.headers['content-type']?.includes('application/json'));
   if (isJson) {
     return res.json({ success: true, message: 'Logged out successfully.' });
   }
-  res.redirect('/login');
+  const redirectUrl = process.env.CLIENT_URL ? `${process.env.CLIENT_URL}/login` : '/login';
+  res.redirect(redirectUrl);
 });
 
 

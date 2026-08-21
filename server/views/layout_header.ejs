@@ -280,7 +280,6 @@
             <ul class="nav flex-column w-100">
                 <% if (user) { %>
                     <% const path = currentPath || ''; %>
-                    <% const userToken = (user && user.token) ? '?token=' + encodeURIComponent(user.token) : ''; %>
                     <% if (user.role === 'FACULTY') { %>
                         <li class="nav-item">
                             <a class="offcanvas-nav-link <%= (path === '/faculty/appraisal/dashboard' || path === '/dashboard') ? 'active' : '' %>" href="/faculty/appraisal/dashboard">
@@ -319,32 +318,32 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="offcanvas-nav-link <%= (path === '/faculty/report' || path.includes('/report')) ? 'active' : '' %>" href="/faculty/report<%= userToken %>">
+                            <a class="offcanvas-nav-link <%= (path === '/faculty/report' || path.includes('/report')) ? 'active' : '' %>" href="/faculty/report">
                                 <span><i class="bi bi-file-earmark-pdf-fill left-icon"></i> Export Report</span>
                                 <i class="bi bi-chevron-right small opacity-75"></i>
                             </a>
                         </li>
                     <% } else if (user.role === 'ADMIN') { %>
                         <li class="nav-item">
-                            <a class="offcanvas-nav-link <%= (path === '/admin/dashboard' || path === '/admin') ? 'active' : '' %>" href="/admin/dashboard<%= userToken %>">
+                            <a class="offcanvas-nav-link <%= (path === '/admin/dashboard' || path === '/admin') ? 'active' : '' %>" href="/admin/dashboard">
                                 <span><i class="bi bi-graph-up-arrow left-icon"></i> Dashboard</span>
                                 <i class="bi bi-chevron-right small opacity-75"></i>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="offcanvas-nav-link <%= (path.startsWith('/admin/view-faculties') || path.startsWith('/admin/faculty/')) ? 'active' : '' %>" href="/admin/view-faculties<%= userToken %>">
+                            <a class="offcanvas-nav-link <%= (path.startsWith('/admin/view-faculties') || path.startsWith('/admin/faculty/')) ? 'active' : '' %>" href="/admin/view-faculties">
                                 <span><i class="bi bi-people-fill left-icon"></i> View Faculties</span>
                                 <i class="bi bi-chevron-right small opacity-75"></i>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="offcanvas-nav-link <%= (path === '/admin/manage-faculties') ? 'active' : '' %>" href="/admin/manage-faculties<%= userToken %>">
+                            <a class="offcanvas-nav-link <%= (path === '/admin/manage-faculties') ? 'active' : '' %>" href="/admin/manage-faculties">
                                 <span><i class="bi bi-person-gear left-icon"></i> Manage Faculties</span>
                                 <i class="bi bi-chevron-right small opacity-75"></i>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="offcanvas-nav-link <%= (path === '/admin/academic-years') ? 'active' : '' %>" href="/admin/academic-years<%= userToken %>">
+                            <a class="offcanvas-nav-link <%= (path === '/admin/academic-years') ? 'active' : '' %>" href="/admin/academic-years">
                                 <span><i class="bi bi-calendar-range left-icon"></i> Academic Years</span>
                                 <i class="bi bi-chevron-right small opacity-75"></i>
                             </a>
