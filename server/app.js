@@ -326,9 +326,7 @@ const requireRole = (role) => (req, res, next) => {
         const decoded = jwt.verify(token, process.env.JWT_SECRET || 'jwt-key-1234');
         req.session = req.session || {};
         req.session.user = { id: decoded.userId, email: decoded.email, role: decoded.role };
-      } catch (e) {
-        console.error("JWT verification error in requireRole:", e.message);
-      }
+      } catch (e) {}
     }
   }
 
