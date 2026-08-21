@@ -405,6 +405,15 @@ app.post(['/login', '/api/login'], async (req, res) => {
       return res.render('login', { error: 'Your account has been deactivated. Please contact the administrator.', success: null });
     }
 
+    // Strict role validation: Faculty must login as Faculty, Admin must login as Admin
+    if (role && user.role !== role) {
+      const selectedRoleName = role === 'ADMIN' ? 'Admin / HOD' : 'Faculty';
+      const actualRoleName = user.role === 'ADMIN' ? 'Admin / HOD' : 'Faculty';
+      const errorMsg = `Access denied for ${selectedRoleName} portal. This account is registered as ${actualRoleName}. Please select the "${actualRoleName}" role to sign in.`;
+      if (isJson) return res.status(403).json({ success: false, error: errorMsg });
+      return res.render('login', { error: errorMsg, success: null });
+    }
+
     const token = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
       process.env.JWT_SECRET || 'jwt-key-1234',
